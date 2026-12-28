@@ -42,14 +42,20 @@ button:focus-visible{outline:3px solid var(--gold)}
 .t svg{animation:bob 2.4s ease-in-out infinite}
 @keyframes bob{50%{transform:translateY(-5px) rotate(3deg)}}
 #levels[hidden],#go[hidden]{display:none}
+#ride{position:absolute;bottom:4px;left:50%;width:72px;translate:-50% 0;transition:left .15s;pointer-events:none;display:none}
+.spider{position:absolute;left:-35%;top:-35%;width:170%!important;z-index:-1}
+.sway{animation:sway 5s ease-in-out infinite alternate}
+@keyframes sway{from{transform:translate(-4%,-2%)}to{transform:translate(4%,7%)}}
+.road{animation:road .35s linear infinite}
+@keyframes road{to{background-position:25% 50px,50% 50px,75% 50px,0 0}}
 #over{z-index:3;position:absolute;inset:0;background:var(--ink);display:flex;flex-direction:column;justify-content:center;gap:16px;padding:18px;text-align:center}
 #over[hidden]{display:none}
 #over button{flex:none}
-@media (prefers-reduced-motion:reduce){.t svg{animation:none}.fly,.jit,#card{animation:none!important}.miss{animation:none}}
+@media (prefers-reduced-motion:reduce){.sway,.road{animation:none!important}.t svg{animation:none}.fly,.jit,#card{animation:none!important}.miss{animation:none}}
 </style></head><body><main>
 <div id="hud"><span id="step"></span><span id="words"></span></div>
 <div id="cmd" aria-live="polite"></div>
-<div id="field"><div id="things"></div>
+<div id="field"><div id="things"></div><div id="ride"></div>
 <svg id="gun" viewBox="0 0 140 90" stroke="#14122b" stroke-width="2.5" stroke-linejoin="round" aria-hidden="true">
 <defs><linearGradient id="st" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f7fb"/><stop offset=".45" stop-color="#9aa6b8"/><stop offset="1" stop-color="#4b5468"/></linearGradient><linearGradient id="wd" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c47a3d"/><stop offset="1" stop-color="#5e2f12"/></linearGradient></defs>
 <path d="M38 40Q22 46 16 66L8 82Q18 92 34 87L44 62L56 52Z" fill="url(#wd)"/>
@@ -59,7 +65,7 @@ button:focus-visible{outline:3px solid var(--gold)}
 <path d="M82 18H134V31H82Z" fill="url(#st)"/><path d="M82 31H122L116 39H82Z" fill="#7d879a"/><path d="M124 18L130 10H133V18" fill="#ffd23f"/><path d="M88 22H128" stroke="#fff" stroke-width="1.5"/>
 <rect x="47" y="19" width="31" height="26" rx="7" fill="url(#st)"/><path d="M50 27H75M50 37H75" stroke-width="4" stroke="#4b5468" stroke-linecap="round"/>
 <circle cx="26" cy="68" r="4" fill="#ffd23f"/></svg>
-<div id="over"><div id="scene"></div><p id="msg" style="margin:0"></p><button class="ui" id="go">Дальше</button><div class="row" id="levels" hidden style="flex-wrap:wrap"><button class="ui" data-l="1" style="flex:1 1 40%">1. Звери</button><button class="ui" data-l="2" style="flex:1 1 40%">2. Вещи</button><button class="ui" data-l="3" style="flex:1 1 40%">3. Еда</button><button class="ui" data-l="4" style="flex:1 1 40%">4. Ночь</button></div></div></div>
+<div id="over"><div id="scene"></div><p id="msg" style="margin:0"></p><button class="ui" id="go">Дальше</button><div class="row" id="levels" hidden style="flex-wrap:wrap"><button class="ui" data-l="1" style="flex:1 1 40%">1. Звери</button><button class="ui" data-l="2" style="flex:1 1 40%">2. Космос</button><button class="ui" data-l="3" style="flex:1 1 40%">3. Гонки</button><button class="ui" data-l="4" style="flex:1 1 40%">4. Ночь</button></div></div></div>
 <div class="row"><button class="ui" id="say">Повторить</button><button class="ui" id="hide">Скрыть текст</button><button class="ui" id="voice">Другой голос</button></div>
 <div class="row"><button class="ui" id="music">Музыка: вкл</button></div>
 </main>
@@ -110,7 +116,7 @@ add("bed","#3566e8",`<path d="M10 22V88M90 52V88" fill="none" stroke-width="8"/>
 add("lamp","#ffb000",`<path d="M46 48H54V84H46Z" fill="#aab3c2"/><path d="M28 84H72V92H28Z" fill="#aab3c2"/><path d="M32 12H68L82 50H18Z" fill="X"/>`);
 add("candle","#fff1d6",`<path d="M38 40H62V88H38Z" fill="X"/><path d="M50 8Q66 28 50 36Q34 28 50 8Z" fill="#ff9d1c"/><path d="M24 88H76V94H24Z" fill="#ffd23f"/>`);
 add("tent","#2f9e44",`<path d="M50 14L94 86H6Z" fill="X"/><path d="M50 40L68 86H32Z" fill="#14122b"/>`);
-const BG={1:"linear-gradient(#8fd3ff 62%,#3fae4a 62%)",2:"linear-gradient(#ffc7a1,#ffe9b0 62%,#5aa83c 62%)",3:"linear-gradient(transparent 66%,#a85a2a 66%),repeating-conic-gradient(#ffe9c9 0 25%,#f7d9a8 0 50%) 0 0/70px 70px",4:"radial-gradient(#fff 1.5px,transparent 2px) 0 0/47px 53px,linear-gradient(#17134a,#4b3a9c 70%,#1f6b52 70%)"};
+const BG={1:"linear-gradient(#8fd3ff 62%,#3fae4a 62%)",2:"radial-gradient(#fff 1.5px,transparent 2px) 0 0/43px 61px,linear-gradient(#05041a,#1d1650)",3:"linear-gradient(#fff 50%,transparent 0) 25% 0/6px 50px repeat-y,linear-gradient(#fff 50%,transparent 0) 50% 0/6px 50px repeat-y,linear-gradient(#fff 50%,transparent 0) 75% 0/6px 50px repeat-y,#55596b",4:"radial-gradient(#fff 1.5px,transparent 2px) 0 0/47px 53px,linear-gradient(#17134a,#4b3a9c 70%,#1f6b52 70%)"};
 const SPOTS=[[20,22],[50,18],[80,24],[20,52],[52,48],[80,55],[25,82],[55,80],[82,83]];
 let queue,i,wrong,learned,mistakes,cur,lock,hidden=false;
 
@@ -163,7 +169,7 @@ function turn(d){
  dir=d;i+=d;next();
 }
 let x0=null;
-$("field").onpointerdown=e=>x0=e.clientX;
+$("field").onpointerdown=e=>{x0=e.clientX;const f=$("field").getBoundingClientRect?.();if(f)steer((e.clientX-f.left)/f.width)};
 $("field").onpointerup=e=>{if(x0!==null&&Math.abs(e.clientX-x0)>40)turn(e.clientX<x0?1:-1);x0=null};
 function size(k){
  const n=rnd(NOUNS),p=["big","small"][k%2];
@@ -193,7 +199,7 @@ function start(lv){
   card("don't",null,"не (запрет)"),dont,dont,dont);
  i=0;wrong=[];learned=new Set();mistakes=0;$("over").hidden=true;next();
 }
-function next(){
+function build(){
  if(i>=queue.length)return end();
  cur=queue[i]();lock=false;
  $("step").textContent=(cur.card?"Новое слово ":cur.boss?"Босс ":"Приказ ")+(i+1)+"/"+queue.length;
@@ -243,8 +249,54 @@ function dot(x,y,size,color,dx,dy,ms,text){
  d.animate?.([{transform:"none",opacity:1},{opacity:1,offset:.7},{transform:`translate(${dx}px,${dy}px)`,opacity:0}],{duration:ms,easing:"ease-out",fill:"forwards"});
  setTimeout(()=>d.remove?.(),ms);
 }
+const SHIP=`<svg viewBox="0 0 100 100" stroke="#14122b" stroke-width="3" stroke-linejoin="round"><path d="M50 4L66 46L94 72V88L64 76H36L6 88V72L34 46Z" fill="#d7e3f4"/><path d="M50 26L59 52H41Z" fill="#38b6c9"/><path d="M38 78L44 98L50 84L56 98L62 78Z" fill="#ff9d1c"/></svg>`;
+const CAR=`<svg viewBox="0 0 100 130" stroke="#14122b" stroke-width="3" stroke-linejoin="round"><path d="M8 24H24V52H8ZM76 24H92V52H76ZM8 86H24V116H8ZM76 86H92V116H76Z" fill="#222"/><path d="M34 6H66L78 40V118H22V40Z" fill="#e23b3b"/><path d="M32 52H68L62 74H38Z" fill="#8fd3ff"/><path d="M44 8H56V48H44Z" fill="#fff8e7"/><path d="M18 112H82V124H18Z" fill="#9b1f1f"/></svg>`;
+const SPIDER=`<svg class="spider" viewBox="0 0 100 100" fill="none" stroke="#b58cff" stroke-width="4" stroke-linecap="round"><path d="M30 38L12 22L3 36M28 50L6 46L2 62M30 62L12 72L10 90M36 70L28 86L32 98M70 38L88 22L97 36M72 50L94 46L98 62M70 62L88 72L90 90M64 70L72 86L68 98"/><circle cx="50" cy="52" r="32" fill="#3b2a78"/></svg>`;
+let run,car=0;
+function next(){
+ clearInterval(run);
+ const box=$("things"),r=$("ride");box.className="";$("field").className="";
+ $("gun").style.display=level===2||level===3?"none":"";r.style.display=level===2||level===3?"block":"none";
+ r.innerHTML=level===3?CAR:SHIP;r.style.left="50%";
+ build();
+ if(!cur||cur.card||i>=queue.length)return;
+ if(level===2&&!cur.fixed){box.className="sway";[...box.children||[]].forEach(b=>b.insertAdjacentHTML("afterbegin",SPIDER))}
+ if(level===3)race([...box.children||[]]);
+}
+function race(list){
+ $("field").className="road";
+ const n=list.length,f=$("field");
+ list.forEach((b,k)=>{b.lx=(k+.5)/n;b.style.left=b.lx*100+"%"});
+ car=.5;let y=-12;
+ run=setInterval(()=>{
+  if(lock)return;
+  y+=.6;list.forEach(b=>b.style.top=y+"%");
+  if(y<92)return;
+  const k=list.findIndex(b=>Math.abs(b.lx-car)<.5/n),it=(cur.fixed||cur.items)[k];
+  y=-12;
+  if(it){lock=true;bang();hit(list[k],it,list[k].lx*f.clientWidth,f.clientHeight*.77)}else{boing();speak()}
+ },30);
+}
+function steer(x){
+ if(level!==3||!cur||cur.card)return;
+ const n=(cur.fixed||cur.items).length,k=Math.max(0,Math.min(n-1,Math.floor(x*n)));
+ car=(k+.5)/n;$("ride").style.left=car*100+"%";
+}
+document.onkeydown=e=>{const n=cur&&!cur.card?(cur.fixed||cur.items).length:0;if(n&&e.key==="ArrowLeft")steer(car-1/n);if(n&&e.key==="ArrowRight")steer(car+1/n)};
+function space(b,it){
+ lock=true;$("things").style.animationPlayState="paused";
+ const f=$("field").getBoundingClientRect(),q=b.getBoundingClientRect(),x=q.left+q.width/2-f.left,y=q.top+q.height/2-f.top,h=$("field").clientHeight;
+ $("ride").style.left=x+"px";
+ setTimeout(()=>{
+  bang();const l=document.createElement("div");l.className="fx";
+  l.style.cssText=`left:${x}px;top:${(y+h-60)/2}px;width:6px;height:${Math.max(0,h-60-y)}px;background:#7dffea;box-shadow:0 0 12px #7dffea`;
+  $("field").append(l);setTimeout(()=>{l.remove?.();$("things").style.animationPlayState="";hit(b,it,x,y)},160);
+ },170);
+}
 function shoot(b,it){
  if(lock)return;
+ if(level===3){steer(b.lx);return}
+ if(level===2){space(b,it);return}
  lock=true;
  const f=$("field"),g=$("gun"),x=b.offsetLeft,y=b.offsetTop,px=f.clientWidth/2,py=f.clientHeight-45;
  const a=Math.atan2(x-px,py-y);
