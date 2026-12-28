@@ -27,19 +27,36 @@ button:focus-visible{outline:3px solid var(--gold)}
 #card svg{width:45%}
 #card button{flex:none;min-width:60%}
 #things{position:absolute;inset:0 0 18% 0}
-#gun{position:absolute;left:calc(50% - 32px);bottom:-6px;width:64px;transform-origin:50% 80%;transition:transform .12s;pointer-events:none}
+#gun{position:absolute;left:calc(50% - 51px);bottom:-5px;width:120px;transform-origin:43% 36%;transform:rotate(-90deg) scaleX(1);transition:transform .15s;pointer-events:none}
 .fx{position:absolute;pointer-events:none;border-radius:50%;translate:-50% -50%;z-index:2}
 .word{border-radius:8px;background:var(--ink);color:var(--gold);padding:2px 10px;font-size:22px;white-space:nowrap}
+#field{touch-action:pan-y}
+#scene svg{width:100%;display:block;border-radius:16px}
+.fly{animation:fly 1.6s ease-in-out infinite}
+.jit{animation:jit 1.2s steps(2) infinite}
+@keyframes fly{50%{transform:translateY(-9px)}}
+@keyframes jit{45%{transform:none;filter:none}50%{transform:translateX(6px);filter:hue-rotate(90deg)}60%{transform:translateX(-5px)}}
+#card{animation:in .25s ease-out}
+@keyframes in{from{transform:translateX(var(--from,60px));opacity:0}}
+.nav{display:flex;gap:10px;width:80%}
 #over{z-index:3;position:absolute;inset:0;background:var(--ink);display:flex;flex-direction:column;justify-content:center;gap:16px;padding:18px;text-align:center}
 #over[hidden]{display:none}
 #over button{flex:none}
-@media (prefers-reduced-motion:reduce){.miss{animation:none}}
+@media (prefers-reduced-motion:reduce){.fly,.jit,#card{animation:none!important}.miss{animation:none}}
 </style></head><body><main>
 <div id="hud"><span id="step"></span><span id="words"></span></div>
 <div id="cmd" aria-live="polite"></div>
 <div id="field"><div id="things"></div>
-<svg id="gun" viewBox="0 0 60 120" stroke="#14122b" stroke-width="3" stroke-linejoin="round" aria-hidden="true"><path d="M24 4h12v56H24z" fill="#aab3c2"/><path d="M27 4V0h6v4" fill="#555"/><rect x="16" y="48" width="28" height="30" rx="8" fill="#7d879a"/><path d="M25 52v22M35 52v22" fill="none"/><path d="M20 76H40L48 116Q30 124 14 116Z" fill="#8a4b1f"/></svg>
-<div id="over"><svg viewBox="0 0 200 150" style="width:80%;margin:auto" role="img" aria-label="Глюк убегает с украденными красками" stroke="#fff8e7" stroke-width="3" stroke-linejoin="round"><path d="M45 130L38 92L20 80L42 70L36 34L66 50L80 14L100 46L128 24L126 60L152 66L132 86L140 130L118 116L102 136L84 116L66 138Z" fill="#8b4fe0"/><circle cx="70" cy="76" r="14" fill="#fff8e7"/><circle cx="107" cy="72" r="10" fill="#fff8e7"/><circle cx="73" cy="79" r="6" fill="#14122b" stroke="none"/><circle cx="105" cy="74" r="4" fill="#14122b" stroke="none"/><path d="M62 98Q90 122 118 94L106 100L98 94L90 104L80 96L72 102Z" fill="#14122b"/><path d="M140 96Q128 140 164 140T180 98L170 88H150Z" fill="#c98d52"/><circle cx="150" cy="82" r="9" fill="#e23b3b"/><circle cx="165" cy="76" r="9" fill="#3566e8"/><circle cx="175" cy="88" r="9" fill="#3fae4a"/><circle cx="161" cy="91" r="9" fill="#ffd23f"/></svg><p id="msg" style="margin:0">Глюк украл цвета и слова! Слушай приказ и стреляй. Верни миру краски.</p><button class="ui" id="go">Начать охоту</button></div></div>
+<svg id="gun" viewBox="0 0 140 90" stroke="#14122b" stroke-width="2.5" stroke-linejoin="round" aria-hidden="true">
+<defs><linearGradient id="st" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f7fb"/><stop offset=".45" stop-color="#9aa6b8"/><stop offset="1" stop-color="#4b5468"/></linearGradient><linearGradient id="wd" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c47a3d"/><stop offset="1" stop-color="#5e2f12"/></linearGradient></defs>
+<path d="M38 40Q22 46 16 66L8 82Q18 92 34 87L44 62L56 52Z" fill="url(#wd)"/>
+<path d="M52 48Q52 68 68 66Q80 64 78 46" fill="none" stroke="#ffd23f" stroke-width="4"/><path d="M63 48q-2 8 4 11" fill="none"/>
+<path d="M38 18L30 8L40 7L48 18Z" fill="#4b5468"/>
+<path d="M36 17H84V45L58 52H36Q30 34 36 17Z" fill="url(#st)"/>
+<path d="M82 18H134V31H82Z" fill="url(#st)"/><path d="M82 31H122L116 39H82Z" fill="#7d879a"/><path d="M124 18L130 10H133V18" fill="#ffd23f"/><path d="M88 22H128" stroke="#fff" stroke-width="1.5"/>
+<rect x="47" y="19" width="31" height="26" rx="7" fill="url(#st)"/><path d="M50 27H75M50 37H75" stroke-width="4" stroke="#4b5468" stroke-linecap="round"/>
+<circle cx="26" cy="68" r="4" fill="#ffd23f"/></svg>
+<div id="over"><div id="scene"></div><p id="msg" style="margin:0"></p><button class="ui" id="go">Дальше</button></div></div>
 <div class="row"><button class="ui" id="say">Повторить</button><button class="ui" id="hide">Скрыть текст</button><button class="ui" id="voice">Другой голос</button></div>
 </main>
 <script>
@@ -98,6 +115,25 @@ function dont(){
  const [a,b,c]=others("",3);
  return{text:`Don't shoot the ${a}! Shoot the ${b}!`,words:["don't",a,b],items:mix([{n:a},{n:b,ok:1},{n:c}])};
 }
+const GLITCH=`<svg viewBox="0 0 200 150"  role="img" aria-label="Глюк убегает с украденными красками" stroke="#fff8e7" stroke-width="3" stroke-linejoin="round"><path d="M45 130L38 92L20 80L42 70L36 34L66 50L80 14L100 46L128 24L126 60L152 66L132 86L140 130L118 116L102 136L84 116L66 138Z" fill="#8b4fe0"/><circle cx="70" cy="76" r="14" fill="#fff8e7"/><circle cx="107" cy="72" r="10" fill="#fff8e7"/><circle cx="73" cy="79" r="6" fill="#14122b" stroke="none"/><circle cx="105" cy="74" r="4" fill="#14122b" stroke="none"/><path d="M62 98Q90 122 118 94L106 100L98 94L90 104L80 96L72 102Z" fill="#14122b"/><path d="M140 96Q128 140 164 140T180 98L170 88H150Z" fill="#c98d52"/><circle cx="150" cy="82" r="9" fill="#e23b3b"/><circle cx="165" cy="76" r="9" fill="#3566e8"/><circle cx="175" cy="88" r="9" fill="#3fae4a"/><circle cx="161" cy="91" r="9" fill="#ffd23f"/></svg>`;
+let page=0,dir=1;
+function world(grey,villain){
+ const at=(n,x,y,w)=>`<svg x="${x}" y="${y}" width="${w}" height="${w}" viewBox="0 0 100 100" stroke="#14122b" stroke-width="3" stroke-linejoin="round">${S[n].replace(/"X"/g,'"'+C[n]+'"')}</svg>`;
+ return `<svg viewBox="0 0 300 200"><g style="filter:grayscale(${grey})"><path d="M0 0H300V200H0Z" fill="#8fd3ff"/><path d="M0 150Q80 120 160 145T300 135V200H0Z" fill="#3fae4a"/>${at("sun",225,8,60)+at("house",20,75,95)+at("tree",195,70,100)+at("cat",125,130,55)}</g>${villain?`<g class="fly"><g class="jit">${GLITCH.replace("<svg","<svg x='60' y='5' width='180' height='135'")}</g></g>`:""}</svg>`;
+}
+const STORY=[[0,0,"Жил-был яркий мир, и у каждой вещи было своё слово."],[.6,1,"Но явился Глюк и утащил краски и слова!"],[1,0,"Мир стал серым. Слушай приказ, стреляй и верни его!"]];
+function show(){
+ const [g,v,t]=STORY[page];$("scene").innerHTML=world(g,v);$("msg").textContent=t;$("go").textContent=page<2?"Дальше":"Начать охоту";
+}
+function turn(d){
+ if(!$("over").hidden){if(!queue&&page+d>=0&&page+d<3){page+=d;show()}return}
+ if(!cur||!cur.card)return;
+ if(d<0&&!(i>0&&queue[i-1]().card))return;
+ dir=d;i+=d;next();
+}
+let x0=null;
+$("field").onpointerdown=e=>x0=e.clientX;
+$("field").onpointerup=e=>{if(x0!==null&&Math.abs(e.clientX-x0)>40)turn(e.clientX<x0?1:-1);x0=null};
 function start(){
  const all=mix(NOUNS.filter(n=>n!=="house"&&n!=="tree")).concat("house","tree");
  queue=[];
@@ -123,8 +159,12 @@ function next(){
   if(cur.n)d.append(draw(cur.n,COL[cur.c]));
   if(cur.ru==="на"||cur.ru==="под"){const h=draw("house");cur.ru==="на"?d.append(h):d.prepend(h)}
   const w=document.createElement("div");w.textContent=cur.text+(cur.ru?" — "+cur.ru:"");
-  const b=document.createElement("button");b.className="ui";b.textContent="Дальше";b.onclick=()=>{i++;next()};
-  d.append(w,b);box.append(d);speak();return;
+  const nav=document.createElement("div");nav.className="nav";
+  const btn=(t,k)=>{const b=document.createElement("button");b.className="ui";b.textContent=t;b.onclick=()=>turn(k);nav.append(b)};
+  if(i>0&&queue[i-1]().card)btn("Назад",-1);
+  btn("Дальше",1);
+  d.style.setProperty?.("--from",dir*60+"px");
+  d.append(w,nav);box.append(d);speak();return;
  }
  const spots=mix(SPOTS);
  (cur.fixed||cur.items).forEach((it,k)=>{
@@ -154,12 +194,12 @@ function dot(x,y,size,color,dx,dy,ms,text){
 function shoot(b,it){
  if(lock)return;
  lock=true;
- const f=$("field"),g=$("gun"),x=b.offsetLeft,y=b.offsetTop,px=f.clientWidth/2,py=f.clientHeight-20;
+ const f=$("field"),g=$("gun"),x=b.offsetLeft,y=b.offsetTop,px=f.clientWidth/2,py=f.clientHeight-45;
  const a=Math.atan2(x-px,py-y);
- g.style.transform=`rotate(${a}rad)`;
+ g.style.transform=a<0?`rotate(${a+Math.PI/2}rad) scaleX(-1)`:`rotate(${a-Math.PI/2}rad) scaleX(1)`;
  setTimeout(()=>{
   bang();
-  const mx=px+Math.sin(a)*80,my=py-Math.cos(a)*80;
+  const mx=px+Math.sin(a)*64,my=py-Math.cos(a)*64;
   dot(mx,my,36,"#ffd23f",0,0,150);
   dot(mx,my,12,"#14122b",x-mx,y-my,180);
   g.animate?.([{translate:"0 0"},{translate:`${-Math.sin(a)*14}px ${Math.cos(a)*14}px`},{translate:"0 0"}],200);
@@ -181,10 +221,11 @@ function hit(b,it,x,y){
 }
 function end(){
  $("things").innerHTML="";$("cmd").textContent="";$("words").textContent="Слова "+learned.size+"/20";
- $("msg").textContent="Цвета вернулись! Слов: "+learned.size+". Промахов: "+mistakes+".";
+ $("scene").innerHTML=world(0,0);$("msg").textContent="Цвета вернулись! Слов: "+learned.size+". Промахов: "+mistakes+".";
  $("go").textContent="Сыграть ещё";$("over").hidden=false;
 }
-$("go").onclick=start;
+$("go").onclick=()=>{if(!queue&&page<2){page++;show()}else start()};
+show();
 voices();
 $("voice").onclick=()=>{pick++;const l=voices();$("voice").textContent=l.length?"Голос "+(pick%l.length+1)+" из "+l.length:"Нет голосов";if(cur)speak()};
 $("say").onclick=()=>cur&&speak();
