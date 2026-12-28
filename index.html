@@ -39,10 +39,13 @@ button:focus-visible{outline:3px solid var(--gold)}
 #card{animation:in .25s ease-out}
 @keyframes in{from{transform:translateX(var(--from,60px));opacity:0}}
 .nav{display:flex;gap:10px;width:80%}
+.t svg{animation:bob 2.4s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-5px) rotate(3deg)}}
+#levels[hidden],#go[hidden]{display:none}
 #over{z-index:3;position:absolute;inset:0;background:var(--ink);display:flex;flex-direction:column;justify-content:center;gap:16px;padding:18px;text-align:center}
 #over[hidden]{display:none}
 #over button{flex:none}
-@media (prefers-reduced-motion:reduce){.fly,.jit,#card{animation:none!important}.miss{animation:none}}
+@media (prefers-reduced-motion:reduce){.t svg{animation:none}.fly,.jit,#card{animation:none!important}.miss{animation:none}}
 </style></head><body><main>
 <div id="hud"><span id="step"></span><span id="words"></span></div>
 <div id="cmd" aria-live="polite"></div>
@@ -56,8 +59,9 @@ button:focus-visible{outline:3px solid var(--gold)}
 <path d="M82 18H134V31H82Z" fill="url(#st)"/><path d="M82 31H122L116 39H82Z" fill="#7d879a"/><path d="M124 18L130 10H133V18" fill="#ffd23f"/><path d="M88 22H128" stroke="#fff" stroke-width="1.5"/>
 <rect x="47" y="19" width="31" height="26" rx="7" fill="url(#st)"/><path d="M50 27H75M50 37H75" stroke-width="4" stroke="#4b5468" stroke-linecap="round"/>
 <circle cx="26" cy="68" r="4" fill="#ffd23f"/></svg>
-<div id="over"><div id="scene"></div><p id="msg" style="margin:0"></p><button class="ui" id="go">Дальше</button></div></div>
+<div id="over"><div id="scene"></div><p id="msg" style="margin:0"></p><button class="ui" id="go">Дальше</button><div class="row" id="levels" hidden><button class="ui" data-l="1">1. Мир</button><button class="ui" data-l="2">2. Еда</button><button class="ui" data-l="3">3. Ночь</button></div></div></div>
 <div class="row"><button class="ui" id="say">Повторить</button><button class="ui" id="hide">Скрыть текст</button><button class="ui" id="voice">Другой голос</button></div>
+<div class="row"><button class="ui" id="music">Музыка: вкл</button></div>
 </main>
 <script>
 const e=(x,y)=>`<circle cx="${x}" cy="${y}" r="4" fill="#14122b" stroke="none"/>`;
@@ -76,10 +80,30 @@ house:`<path d="M18 46H82V92H18Z" fill="#fff8e7"/><path d="M8 50L50 14L92 50Z" f
 tree:`<path d="M43 55H57V94H43Z" fill="#8a4b1f"/><path d="M28 68Q4 64 14 44Q8 20 34 22Q50 0 68 22Q94 20 86 46Q96 68 70 68Q50 78 28 68Z" fill="X"/>`};
 const C={duck:"#ffd23f",cat:"#f08a24",dog:"#c98d52",fish:"#38b6c9",apple:"#e23b3b",ball:"#e23b3b",key:"#ffc400",star:"#ffd23f",sun:"#ffb000",car:"#3566e8",house:"#d9483b",tree:"#2f9e44"};
 const COL={red:"#e23b3b",blue:"#3566e8",green:"#2f9e44",yellow:"#ffd23f"};
-const NOUNS=Object.keys(S);
+const L1=Object.keys(S);
+const add=(n,c,d)=>{S[n]=d;C[n]=c};
+add("banana","#ffd23f",`<path d="M20 20Q22 70 84 66Q90 72 84 78Q30 100 12 40Q10 28 20 20Z" fill="X"/>`);
+add("bread","#d9964a",`<path d="M14 42Q12 20 36 24Q50 14 66 24Q90 20 86 42L80 48V80H20V48Z" fill="X"/><path d="M34 40l8 10M52 38l8 10" fill="none"/>`);
+add("egg","#fff1d6",`<path d="M50 10C74 10 86 50 82 66Q76 92 50 92T18 66C14 50 26 10 50 10Z" fill="X"/>`);
+add("cheese","#ffc928",`<path d="M8 52L72 22L92 50V80H8Z" fill="X"/><path d="M8 52H92" fill="none"/><circle cx="30" cy="66" r="6" fill="#d99a00"/><circle cx="66" cy="68" r="8" fill="#d99a00"/>`);
+add("cup","#3566e8",`<path d="M70 42Q96 40 90 58Q86 70 68 68" fill="none" stroke-width="8"/><path d="M18 32H72V70Q70 90 45 90T18 70Z" fill="X"/><path d="M34 22q-6-8 0-16M54 22q-6-8 0-16" fill="none"/>`);
+add("cake","#ff8fb1",`<path d="M14 48H86V86H14Z" fill="X"/><path d="M14 48Q22 66 32 52T50 52T68 52T86 48Z" fill="#fff8e7"/><path d="M47 24H53V48H47Z" fill="#8fd3ff"/><path d="M50 8Q60 20 50 23Q40 20 50 8Z" fill="#ffd23f"/>`);
+add("carrot","#f07a1c",`<path d="M30 40Q50 24 70 40L50 94Z" fill="X"/><path d="M48 32Q24 22 30 8Q46 12 50 30Q54 8 72 10Q74 26 52 32Z" fill="#2f9e44"/>`);
+add("milk","#eef6ff",`<path d="M26 34L38 14H62L74 34V92H26Z" fill="X"/><path d="M26 34H74" fill="none"/><path d="M26 52H74V72H26Z" fill="#3566e8"/>`);
+add("moon","#ffe680",`<path d="M62 10Q28 14 24 50T62 90Q20 100 9 60Q4 16 62 10Z" fill="X"/>`);
+add("cloud","#eef3ff",`<path d="M24 74Q4 72 10 56Q14 44 28 46Q30 24 52 26Q68 26 72 44Q94 42 92 60Q90 76 72 74Z" fill="X"/>`);
+add("flower","#e85aa0",`<path d="M50 50V96" stroke="#2f9e44" stroke-width="7"/><g fill="X"><circle cx="50" cy="22" r="15"/><circle cx="73" cy="39" r="15"/><circle cx="64" cy="65" r="15"/><circle cx="36" cy="65" r="15"/><circle cx="27" cy="39" r="15"/></g><circle cx="50" cy="45" r="13" fill="#ffd23f"/>`);
+add("heart","#e23b3b",`<path d="M50 88Q8 58 10 34Q14 12 34 16Q46 18 50 32Q54 18 66 16Q86 12 90 34Q92 58 50 88Z" fill="X"/>`);
+add("mushroom","#d9483b",`<path d="M38 52H62L68 90H32Z" fill="#fff1d6"/><path d="M8 54Q10 12 50 12T92 54Z" fill="X"/><circle cx="34" cy="34" r="6" fill="#fff8e7"/><circle cx="66" cy="38" r="8" fill="#fff8e7"/>`);
+add("leaf","#3fae4a",`<path d="M14 86Q6 14 88 12Q94 86 14 86Z" fill="X"/><path d="M14 86L68 34" fill="none"/>`);
+add("boat","#a85a2a",`<path d="M50 8L80 56H50Z" fill="#fff8e7"/><path d="M45 18V56H20Z" fill="#e23b3b"/><path d="M8 62H92L76 86H24Z" fill="X"/>`);
+add("umbrella","#8b4fe0",`<path d="M50 46V82Q50 94 38 88" fill="none" stroke-width="7"/><path d="M8 50Q14 12 50 12T92 50Q78 40 64 50Q50 40 36 50Q22 40 8 50Z" fill="X"/>`);
+const L2="banana bread egg cheese cup cake carrot milk".split(" "),L3="moon cloud flower heart mushroom leaf boat umbrella".split(" ");
+let NOUNS=L1,level=1,total=20;
 const $=id=>document.getElementById(id);
 const rnd=a=>a[Math.random()*a.length|0];
 const mix=a=>a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(v=>v[1]);
+const BG={1:"linear-gradient(#8fd3ff 62%,#3fae4a 62%)",2:"linear-gradient(transparent 66%,#a85a2a 66%),repeating-conic-gradient(#ffe9c9 0 25%,#f7d9a8 0 50%) 0 0/70px 70px",3:"radial-gradient(#fff 1.5px,transparent 2px) 0 0/47px 53px,linear-gradient(#17134a,#4b3a9c 70%,#1f6b52 70%)"};
 const SPOTS=[[20,22],[50,18],[80,24],[20,52],[52,48],[80,55],[25,82],[55,80],[82,83]];
 let queue,i,wrong,learned,mistakes,cur,lock,hidden=false;
 
@@ -96,7 +120,7 @@ function voices(){
  return (gb.length?gb:all.filter(v=>/^en/i.test(v.lang))).sort((a,b)=>score(b)-score(a));
 }
 function speak(){
- try{const u=new SpeechSynthesisUtterance(cur.text),list=voices(),v=list[pick%list.length];u.lang="en-GB";if(v){u.voice=v;u.lang=v.lang}u.rate=.9;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}
+ try{const u=new SpeechSynthesisUtterance(cur.text),list=voices(),v=list[pick%list.length];u.lang="en-GB";if(v){u.voice=v;u.lang=v.lang}u.rate=.9;u.onstart=()=>talk=true;u.onend=u.onerror=()=>talk=false;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}
 }
 function others(n,k){return mix(NOUNS.filter(x=>x!==n&&x!=="house"&&x!=="tree")).slice(0,k)}
 function noun(n,set){return{text:"Shoot the "+n+"!",words:["shoot",n],items:mix([{n,ok:1},...(set?set.filter(x=>x!==n):others(n,3)).map(x=>({n:x}))])}}
@@ -123,7 +147,7 @@ function world(grey,villain){
 }
 const STORY=[[0,0,"Жил-был яркий мир, и у каждой вещи было своё слово."],[.6,1,"Но явился Глюк и утащил краски и слова!"],[1,0,"Мир стал серым. Слушай приказ, стреляй и верни его!"]];
 function show(){
- const [g,v,t]=STORY[page];$("scene").innerHTML=world(g,v);$("msg").textContent=t;$("go").textContent=page<2?"Дальше":"Начать охоту";
+ const [g,v,t]=STORY[page];$("scene").innerHTML=world(g,v);$("msg").textContent=t;$("go").textContent="Дальше";$("go").hidden=page>1;$("levels").hidden=page<2;
 }
 function turn(d){
  if(!$("over").hidden){if(!queue&&page+d>=0&&page+d<3){page+=d;show()}return}
@@ -134,13 +158,29 @@ function turn(d){
 let x0=null;
 $("field").onpointerdown=e=>x0=e.clientX;
 $("field").onpointerup=e=>{if(x0!==null&&Math.abs(e.clientX-x0)>40)turn(e.clientX<x0?1:-1);x0=null};
-function start(){
- const all=mix(NOUNS.filter(n=>n!=="house"&&n!=="tree")).concat("house","tree");
+function size(k){
+ const n=rnd(NOUNS),p=["big","small"][k%2];
+ return{text:`Shoot the ${p} ${n}!`,words:[p,n],fixed:mix([22,74]).map((x,j)=>({n,x,y:30+j*35,size:j?"12%":"32%",ok:(p==="big")===!j}))};
+}
+function side(k){
+ const n=rnd(NOUNS),p=["left","right"][k%2];
+ return{text:`Shoot the ${n} on the ${p}!`,words:[p,n],fixed:[22,78].map(x=>({n,x,y:50,ok:(p==="left")===(x<50)}))};
+}
+function extra(){
+ const two=level===2?[["big","ball","большой","32%"],["small","ball","маленький","14%"]]:[["left",null,"← слева"],["right",null,"справа →"]];
+ two.forEach(([w,n,ru,sz])=>queue.push(()=>({card:1,text:w,n,ru,size:sz})));
+ queue.push(...[0,1,0,1,1,0].map(k=>()=>(level===2?size:side)(k)));
+}
+function start(lv){
+ level=lv||level;NOUNS=[L1,L2,L3][level-1];total=level===1?20:11;
+ $("field").style.background=BG[level];
+ const all=level===1?mix(NOUNS.filter(n=>n!=="house"&&n!=="tree")).concat("house","tree"):mix(NOUNS);
  queue=[];
- for(let k=0;k<12;k+=4){const set=all.slice(k,k+4);
+ for(let k=0;k<(level===1?12:8);k+=4){const set=all.slice(k,k+4);
   set.forEach(n=>queue.push(card(n,n)));
   mix(set).forEach(n=>queue.push(()=>noun(n,set)));}
  mix(NOUNS).slice(0,6).forEach(n=>queue.push(()=>noun(n)));
+ if(level>1)extra();else
  queue.push(...Object.keys(COL).map(c=>card(c,"ball",null,c)),...[0,1,2,3].map(k=>()=>color(k)),
   card("on","ball","на"),card("under","ball","под"),()=>place("on"),()=>place("under"),place,
   card("don't",null,"не (запрет)"),dont,dont,dont);
@@ -150,7 +190,7 @@ function next(){
  if(i>=queue.length)return end();
  cur=queue[i]();lock=false;
  $("step").textContent=(cur.card?"Новое слово ":cur.boss?"Босс ":"Приказ ")+(i+1)+"/"+queue.length;
- $("words").textContent="Слова "+learned.size+"/20";
+ $("words").textContent="Слова "+learned.size+"/"+total;
  $("cmd").textContent=hidden?"Слушай!":cur.text;
  const box=$("things");box.innerHTML="";
  if(cur.card){
@@ -164,6 +204,7 @@ function next(){
   if(i>0&&queue[i-1]().card)btn("Назад",-1);
   btn("Дальше",1);
   d.style.setProperty?.("--from",dir*60+"px");
+  if(cur.size)d.querySelector("svg").style.width=cur.size;
   d.append(w,nav);box.append(d);speak();return;
  }
  const spots=mix(SPOTS);
@@ -171,7 +212,7 @@ function next(){
   const b=document.createElement("button");
   b.className="t"+(it.big?" big":"");
   const [x,y]=it.x?[it.x,it.y]:spots[k];
-  b.style.left=x+"%";b.style.top=y+"%";b.setAttribute("aria-label","мишень "+(k+1));
+  if(it.size)b.style.width=it.size;b.style.left=x+"%";b.style.top=y+"%";b.setAttribute("aria-label","мишень "+(k+1));
   b.append(draw(it.n,COL[it.c]));
   b.onclick=()=>shoot(b,it);
   box.append(b);
@@ -220,14 +261,28 @@ function hit(b,it,x,y){
  }
 }
 function end(){
- $("things").innerHTML="";$("cmd").textContent="";$("words").textContent="Слова "+learned.size+"/20";
+ $("things").innerHTML="";$("cmd").textContent="";$("words").textContent="Слова "+learned.size+"/"+total;
  $("scene").innerHTML=world(0,0);$("msg").textContent="Цвета вернулись! Слов: "+learned.size+". Промахов: "+mistakes+".";
- $("go").textContent="Сыграть ещё";$("over").hidden=false;
+ $("go").hidden=true;$("levels").hidden=false;$("over").hidden=false;
 }
-$("go").onclick=()=>{if(!queue&&page<2){page++;show()}else start()};
+$("go").onclick=()=>{page++;show()};
+$("levels").onclick=e=>{const l=+e.target.dataset?.l;if(l){play();start(l)}};
 show();
 voices();
 $("voice").onclick=()=>{pick++;const l=voices();$("voice").textContent=l.length?"Голос "+(pick%l.length+1)+" из "+l.length:"Нет голосов";if(cur)speak()};
 $("say").onclick=()=>cur&&speak();
 $("hide").onclick=e=>{hidden=!hidden;e.target.textContent=hidden?"Показать текст":"Скрыть текст";if(cur&&i<queue?.length)$("cmd").textContent=cur.card?"Запомни":hidden?"Слушай!":cur.text};
+let talk=false,music=true,beat=0,timer;
+const TUNE={1:[60,64,67,72,67,64,62,65,69,65,67,71,74,71,67,0],2:[65,69,72,69,67,70,74,70,64,67,72,67,65,0,77,0],3:[57,0,64,0,69,67,64,0,55,0,62,0,67,64,62,0]};
+function note(m,type,vol,len){
+ const o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime;
+ o.type=type;o.frequency.value=440*2**((m-69)/12);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+len);
+ o.connect(g).connect(audio.destination);o.start(t);o.stop(t+len);
+}
+function play(){
+ try{audio=audio||new AudioContext();audio.resume();if(timer)return;
+ timer=setInterval(()=>{const m=TUNE[level][beat%16],v=talk?.25:1;beat++;if(!music)return;
+  if(m)note(m,"square",.025*v,.18);if(beat%4===1)note(TUNE[level][(beat-1)%16]-24||36,"triangle",.09*v,.4)},200)}catch(e){}
+}
+$("music").onclick=()=>{music=!music;$("music").textContent="Музыка: "+(music?"вкл":"выкл");play()};
 </script></body></html>
