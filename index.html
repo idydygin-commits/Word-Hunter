@@ -43,12 +43,13 @@ button:focus-visible{outline:3px solid var(--gold)}
 @keyframes bob{50%{transform:translateY(-5px) rotate(3deg)}}
 #levels[hidden],#go[hidden]{display:none}
 #ride{position:absolute;bottom:4px;left:50%;width:72px;translate:-50% 0;transition:left .15s;pointer-events:none;display:none}
-.spider{position:absolute;left:-35%;top:-35%;width:170%!important;z-index:-1}
 .sway{animation:sway 5s ease-in-out infinite alternate}
 @keyframes sway{from{transform:translate(-4%,-2%)}to{transform:translate(4%,7%)}}
 .road{animation:road .35s linear infinite}
 @keyframes road{to{background-position:25% 50px,50% 50px,75% 50px,0 0}}
-#over{z-index:3;position:absolute;inset:0;background:var(--ink);display:flex;flex-direction:column;justify-content:center;gap:16px;padding:18px;text-align:center}
+#over{z-index:3;position:absolute;inset:0;background:var(--ink);display:flex;flex-direction:column;justify-content:center;gap:8px;padding:8px;overflow:auto;text-align:center}
+#levels{margin-top:0}
+#levels .ui{padding:8px 4px}
 #over[hidden]{display:none}
 #over button{flex:none}
 @media (prefers-reduced-motion:reduce){.sway,.road{animation:none!important}.t svg{animation:none}.fly,.jit,#card{animation:none!important}.miss{animation:none}}
@@ -65,7 +66,7 @@ button:focus-visible{outline:3px solid var(--gold)}
 <path d="M82 18H134V31H82Z" fill="url(#st)"/><path d="M82 31H122L116 39H82Z" fill="#7d879a"/><path d="M124 18L130 10H133V18" fill="#ffd23f"/><path d="M88 22H128" stroke="#fff" stroke-width="1.5"/>
 <rect x="47" y="19" width="31" height="26" rx="7" fill="url(#st)"/><path d="M50 27H75M50 37H75" stroke-width="4" stroke="#4b5468" stroke-linecap="round"/>
 <circle cx="26" cy="68" r="4" fill="#ffd23f"/></svg>
-<div id="over"><div id="scene"></div><p id="msg" style="margin:0"></p><button class="ui" id="go">Дальше</button><div class="row" id="levels" hidden style="flex-wrap:wrap"><button class="ui" data-l="1" style="flex:1 1 40%">1. Звери</button><button class="ui" data-l="2" style="flex:1 1 40%">2. Космос</button><button class="ui" data-l="3" style="flex:1 1 40%">3. Гонки</button><button class="ui" data-l="4" style="flex:1 1 40%">4. Ночь</button></div></div></div>
+<div id="over"><div id="scene"></div><p id="msg" style="margin:0"></p><button class="ui" id="go">Дальше</button><div class="row" id="levels" hidden style="flex-wrap:wrap"><button class="ui" data-l="1" style="flex:1 1 40%">1. Звери</button><button class="ui" data-l="2" style="flex:1 1 40%">2. Вещи</button><button class="ui" data-l="3" style="flex:1 1 40%">3. Еда</button><button class="ui" data-l="4" style="flex:1 1 40%">4. Ночь</button></div></div></div>
 <div class="row"><button class="ui" id="say">Повторить</button><button class="ui" id="hide">Скрыть текст</button><button class="ui" id="voice">Другой голос</button></div>
 <div class="row"><button class="ui" id="music">Музыка: вкл</button></div>
 </main>
@@ -158,7 +159,7 @@ function world(grey,villain){
  const at=(n,x,y,w)=>`<svg x="${x}" y="${y}" width="${w}" height="${w}" viewBox="0 0 100 100" stroke="#14122b" stroke-width="3" stroke-linejoin="round">${S[n].replace(/"X"/g,'"'+C[n]+'"')}</svg>`;
  return `<svg viewBox="0 0 300 200"><g style="filter:grayscale(${grey})"><path d="M0 0H300V200H0Z" fill="#8fd3ff"/><path d="M0 150Q80 120 160 145T300 135V200H0Z" fill="#3fae4a"/>${at("sun",225,8,60)+at("house",20,75,95)+at("tree",195,70,100)+at("cat",125,130,55)}</g>${villain?`<g class="fly"><g class="jit">${GLITCH.replace("<svg","<svg x='60' y='5' width='180' height='135'")}</g></g>`:""}</svg>`;
 }
-const STORY=[[0,0,"Жил-был яркий мир, и у каждой вещи было своё слово."],[.6,1,"Но явился Глюк и утащил краски и слова!"],[1,0,"Мир стал серым. Слушай приказ, стреляй и верни его!"]];
+const STORY=[[0,0,"Жил-был яркий мир, и у каждой вещи было своё слово."],[.6,1,"Но явился Глюк и утащил краски и слова!"],[1,0,"Мир стал серым. Слушай команды: стреляй, летай и гоняй, чтобы вернуть краски!"]];
 function show(){
  const [g,v,t]=STORY[page];$("scene").innerHTML=world(g,v);$("msg").textContent=t;$("go").textContent="Дальше";$("go").hidden=page>1;$("levels").hidden=page<2;
 }
@@ -239,7 +240,7 @@ function tone(from,to,type,vol,len,delay=0){
  g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+len);
  o.connect(g).connect(audio.destination);o.start(t);o.stop(t+len)}catch(e){}
 }
-function bang(){tone(1400,120,"square",.12,.18)}
+function bang(){if(level===2){tone(1800,500,"square",.1,.07);tone(1500,200,"square",.1,.1,.07)}else tone(1400,120,"square",.12,.18)}
 function pop(){tone(220,40,"sawtooth",.2,.25);[660,880,1320].forEach((f,k)=>tone(f,f,"triangle",.15,.12,.08+k*.07))}
 function boing(){tone(300,90,"sine",.3,.15);tone(90,260,"sine",.25,.25,.15)}
 function dot(x,y,size,color,dx,dy,ms,text){
@@ -251,8 +252,7 @@ function dot(x,y,size,color,dx,dy,ms,text){
 }
 const SHIP=`<svg viewBox="0 0 100 100" stroke="#14122b" stroke-width="3" stroke-linejoin="round"><path d="M50 4L66 46L94 72V88L64 76H36L6 88V72L34 46Z" fill="#d7e3f4"/><path d="M50 26L59 52H41Z" fill="#38b6c9"/><path d="M38 78L44 98L50 84L56 98L62 78Z" fill="#ff9d1c"/></svg>`;
 const CAR=`<svg viewBox="0 0 100 130" stroke="#14122b" stroke-width="3" stroke-linejoin="round"><path d="M8 24H24V52H8ZM76 24H92V52H76ZM8 86H24V116H8ZM76 86H92V116H76Z" fill="#222"/><path d="M34 6H66L78 40V118H22V40Z" fill="#e23b3b"/><path d="M32 52H68L62 74H38Z" fill="#8fd3ff"/><path d="M44 8H56V48H44Z" fill="#fff8e7"/><path d="M18 112H82V124H18Z" fill="#9b1f1f"/></svg>`;
-const SPIDER=`<svg class="spider" viewBox="0 0 100 100" fill="none" stroke="#b58cff" stroke-width="4" stroke-linecap="round"><path d="M30 38L12 22L3 36M28 50L6 46L2 62M30 62L12 72L10 90M36 70L28 86L32 98M70 38L88 22L97 36M72 50L94 46L98 62M70 62L88 72L90 90M64 70L72 86L68 98"/><circle cx="50" cy="52" r="32" fill="#3b2a78"/></svg>`;
-let run,car=0;
+let run,car=0,boost=false;
 function next(){
  clearInterval(run);
  const box=$("things"),r=$("ride");box.className="";$("field").className="";
@@ -260,27 +260,27 @@ function next(){
  r.innerHTML=level===3?CAR:SHIP;r.style.left="50%";
  build();
  if(!cur||cur.card||i>=queue.length)return;
- if(level===2&&!cur.fixed){box.className="sway";[...box.children||[]].forEach(b=>b.insertAdjacentHTML("afterbegin",SPIDER))}
+ if(level===2&&!cur.fixed){box.className="sway"}
  if(level===3)race([...box.children||[]]);
 }
 function race(list){
  $("field").className="road";
  const n=list.length,f=$("field");
  list.forEach((b,k)=>{b.lx=(k+.5)/n;b.style.left=b.lx*100+"%"});
- car=.5;let y=-12;
+ car=.5;boost=false;let y=-12;
  run=setInterval(()=>{
   if(lock)return;
-  y+=.6;list.forEach(b=>b.style.top=y+"%");
+  y+=boost?4.5:.6;list.forEach(b=>b.style.top=y+"%");
   if(y<92)return;
   const k=list.findIndex(b=>Math.abs(b.lx-car)<.5/n),it=(cur.fixed||cur.items)[k];
-  y=-12;
+  y=-12;boost=false;
   if(it){lock=true;bang();hit(list[k],it,list[k].lx*f.clientWidth,f.clientHeight*.77)}else{boing();speak()}
  },30);
 }
 function steer(x){
  if(level!==3||!cur||cur.card)return;
  const n=(cur.fixed||cur.items).length,k=Math.max(0,Math.min(n-1,Math.floor(x*n)));
- car=(k+.5)/n;$("ride").style.left=car*100+"%";
+ car=(k+.5)/n;boost=true;$("ride").style.left=car*100+"%";
 }
 document.onkeydown=e=>{const n=cur&&!cur.card?(cur.fixed||cur.items).length:0;if(n&&e.key==="ArrowLeft")steer(car-1/n);if(n&&e.key==="ArrowRight")steer(car+1/n)};
 function space(b,it){
@@ -336,7 +336,7 @@ $("voice").onclick=()=>{pick++;const l=voices();$("voice").textContent=l.length?
 $("say").onclick=()=>cur&&speak();
 $("hide").onclick=e=>{hidden=!hidden;e.target.textContent=hidden?"Показать текст":"Скрыть текст";if(cur&&i<queue?.length)$("cmd").textContent=cur.card?"Запомни":hidden?"Слушай!":cur.text};
 let talk=false,music=true,beat=0,timer;
-const TUNE={1:[60,64,67,72,67,64,62,65,69,65,67,71,74,71,67,0],2:[67,71,74,71,72,76,72,0,65,69,72,69,71,74,67,0],3:[65,69,72,69,67,70,74,70,64,67,72,67,65,0,77,0],4:[57,0,64,0,69,67,64,0,55,0,62,0,67,64,62,0]};
+const TUNE={1:[60,64,67,72,67,64,62,65,69,65,67,71,74,71,67,0],2:[72,0,79,72,84,0,79,0,70,0,77,70,82,79,77,74],3:[65,69,72,69,67,70,74,70,64,67,72,67,65,0,77,0],4:[57,0,64,0,69,67,64,0,55,0,62,0,67,64,62,0]};
 function note(m,type,vol,len){
  const o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime;
  o.type=type;o.frequency.value=440*2**((m-69)/12);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+len);
