@@ -47,6 +47,11 @@ button:focus-visible{outline:3px solid var(--gold)}
 @keyframes sway{from{transform:translate(-4%,-2%)}to{transform:translate(4%,7%)}}
 .road{animation:road .35s linear infinite}
 @keyframes road{to{background-position:25% 50px,50% 50px,75% 50px,0 0}}
+#tank{position:absolute;width:13%;translate:-50% -50%;display:none;pointer-events:none}
+#tank svg,#tank{aspect-ratio:1}
+.brick{position:absolute;translate:-50% -50%;width:18%;height:6%;border:2px solid #14122b;background:repeating-linear-gradient(90deg,transparent 0 14px,#14122b 14px 16px),linear-gradient(#d9622b 46%,#14122b 46% 54%,#d9622b 54%)}
+#pad{display:none;touch-action:none;user-select:none}
+#pad button{touch-action:none}
 #over{z-index:3;position:absolute;inset:0;background:var(--ink);display:flex;flex-direction:column;justify-content:center;gap:8px;padding:8px;overflow:auto;text-align:center}
 #levels{margin-top:0}
 #levels .ui{padding:8px 4px}
@@ -56,7 +61,7 @@ button:focus-visible{outline:3px solid var(--gold)}
 </style></head><body><main>
 <div id="hud"><span id="step"></span><span id="words"></span></div>
 <div id="cmd" aria-live="polite"></div>
-<div id="field"><div id="things"></div><div id="ride"></div>
+<div id="field"><div id="things"></div><div id="ride"></div><div id="bricks"></div><div id="tank"></div>
 <svg id="gun" viewBox="0 0 140 90" stroke="#14122b" stroke-width="2.5" stroke-linejoin="round" aria-hidden="true">
 <defs><linearGradient id="st" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f7fb"/><stop offset=".45" stop-color="#9aa6b8"/><stop offset="1" stop-color="#4b5468"/></linearGradient><linearGradient id="wd" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c47a3d"/><stop offset="1" stop-color="#5e2f12"/></linearGradient></defs>
 <path d="M38 40Q22 46 16 66L8 82Q18 92 34 87L44 62L56 52Z" fill="url(#wd)"/>
@@ -67,6 +72,7 @@ button:focus-visible{outline:3px solid var(--gold)}
 <rect x="47" y="19" width="31" height="26" rx="7" fill="url(#st)"/><path d="M50 27H75M50 37H75" stroke-width="4" stroke="#4b5468" stroke-linecap="round"/>
 <circle cx="26" cy="68" r="4" fill="#ffd23f"/></svg>
 <div id="over"><div id="scene"></div><p id="msg" style="margin:0"></p><button class="ui" id="go">Дальше</button><div class="row" id="levels" hidden style="flex-wrap:wrap"><button class="ui" data-l="1" style="flex:1 1 40%">1. Звери</button><button class="ui" data-l="2" style="flex:1 1 40%">2. Вещи</button><button class="ui" data-l="3" style="flex:1 1 40%">3. Еда</button><button class="ui" data-l="4" style="flex:1 1 40%">4. Ночь</button></div></div></div>
+<div class="row" id="pad"><button class="ui" data-d="3" aria-label="влево">◀</button><button class="ui" data-d="0" aria-label="вверх">▲</button><button class="ui" data-d="2" aria-label="вниз">▼</button><button class="ui" data-d="1" aria-label="вправо">▶</button><button class="ui" data-d="fire">Огонь</button></div>
 <div class="row"><button class="ui" id="say">Повторить</button><button class="ui" id="hide">Скрыть текст</button><button class="ui" id="voice">Другой голос</button></div>
 <div class="row"><button class="ui" id="music">Музыка: вкл</button></div>
 </main>
@@ -253,20 +259,56 @@ function dot(x,y,size,color,dx,dy,ms,text){
 const SHIP=`<svg viewBox="0 0 100 100" stroke="#14122b" stroke-width="3" stroke-linejoin="round"><path d="M50 4L66 46L94 72V88L64 76H36L6 88V72L34 46Z" fill="#d7e3f4"/><path d="M50 26L59 52H41Z" fill="#38b6c9"/><path d="M38 78L44 98L50 84L56 98L62 78Z" fill="#ff9d1c"/></svg>`;
 const CAR=`<svg viewBox="0 0 100 130" stroke="#14122b" stroke-width="3" stroke-linejoin="round"><path d="M8 24H24V52H8ZM76 24H92V52H76ZM8 86H24V116H8ZM76 86H92V116H76Z" fill="#222"/><path d="M34 6H66L78 40V118H22V40Z" fill="#e23b3b"/><path d="M32 52H68L62 74H38Z" fill="#8fd3ff"/><path d="M44 8H56V48H44Z" fill="#fff8e7"/><path d="M18 112H82V124H18Z" fill="#9b1f1f"/></svg>`;
 let run,car=0,boost=false;
+const TANK=`<svg viewBox="0 0 100 100" stroke="#14122b" stroke-width="4" stroke-linejoin="round"><path d="M8 18H30V94H8ZM70 18H92V94H70Z" fill="#6b7280"/><path d="M9 32H29M9 48H29M9 64H29M9 80H29M71 32H91M71 48H91M71 64H91M71 80H91" fill="none"/><path d="M28 30H72V84H28Z" fill="#e8b53a"/><circle cx="50" cy="58" r="16" fill="#f5cf5f"/><path d="M44 4H56V52H44Z" fill="#f5cf5f"/></svg>`;
+let tx=0,ty=0,face=0,shot,hold,bricks=[];
+const VEC=[[0,-1],[1,0],[0,1],[-1,0]];
+function drawTank(){const t=$("tank");t.style.left=tx+"px";t.style.top=ty+"px";t.style.rotate=face*90+"deg"}
+function tanks(){
+ const f=$("field"),w=f.clientWidth,h=f.clientHeight;
+ tx=w/2;ty=h*.9;face=0;$("tank").innerHTML=TANK;$("tank").style.display="block";$("pad").style.display="flex";drawTank();
+ bricks=[.2,.8].map(q=>{const d=document.createElement("div");d.className="brick";d.style.left=q*100+"%";d.style.top="77%";$("bricks").append(d);return{d,x:q*w,y:h*.77}});
+}
+const inBrick=(x,y,m)=>bricks.find(k=>Math.abs(k.x-x)<$("field").clientWidth*.09+m&&Math.abs(k.y-y)<$("field").clientHeight*.03+m);
+function drive(d){
+ if(level!==4||lock||!cur||cur.card)return;
+ face=d;const f=$("field"),m=f.clientWidth*.065,step=f.clientWidth*.04;
+ const x=Math.max(m,Math.min(f.clientWidth-m,tx+VEC[d][0]*step)),y=Math.max(m,Math.min(f.clientHeight-m,ty+VEC[d][1]*step));
+ if(!inBrick(x,y,m*.7)){tx=x;ty=y}drawTank();
+}
+function fire(){
+ if(level!==4||lock||shot||!cur||cur.card)return;
+ bang();
+ const f=$("field"),el=document.createElement("div");el.className="fx";el.style.cssText="width:12px;height:12px;background:#ffd23f";f.append(el);
+ let x=tx,y=ty;const [dx,dy]=VEC[face],list=[...$("things").children||[]];
+ const stop=()=>{clearInterval(shot);shot=null;el.remove?.()};
+ shot=setInterval(()=>{
+  x+=dx*11;y+=dy*11;el.style.left=x+"px";el.style.top=y+"px";
+  const br=inBrick(x,y,4);
+  if(br){br.d.remove();bricks=bricks.filter(k=>k!==br);boing();return stop()}
+  const k=list.findIndex(b=>Math.hypot(b.offsetLeft-x,b.offsetTop-y)<b.offsetWidth*.45);
+  if(k>=0){stop();lock=true;return hit(list[k],(cur.fixed||cur.items)[k],list[k].offsetLeft,list[k].offsetTop)}
+  if(x<0||y<0||x>f.clientWidth||y>f.clientHeight)stop();
+ },20);
+}
+const release=()=>clearInterval(hold);
+$("pad").onpointerdown=e=>{const d=e.target.dataset?.d;release();if(d==="fire")fire();else if(d){drive(+d);hold=setInterval(()=>drive(+d),90)}};
+$("pad").onclick=e=>{const d=e.target.dataset?.d;if(e.detail===0&&d)d==="fire"?fire():drive(+d)};
+document.onpointerup=document.onpointercancel=release;
 function next(){
- clearInterval(run);
+ clearInterval(run);clearInterval(shot);shot=null;release();$("bricks").innerHTML="";$("tank").style.display=$("pad").style.display="none";
  const box=$("things"),r=$("ride");box.className="";$("field").className="";
- $("gun").style.display=level===2||level===3?"none":"";r.style.display=level===2||level===3?"block":"none";
+ $("gun").style.display=level>1?"none":"";r.style.display=level===2||level===3?"block":"none";
  r.innerHTML=level===3?CAR:SHIP;r.style.left="50%";
  build();
  if(!cur||cur.card||i>=queue.length)return;
  if(level===2&&!cur.fixed){box.className="sway"}
  if(level===3)race([...box.children||[]]);
+ if(level===4)tanks();
 }
 function race(list){
  $("field").className="road";
  const n=list.length,f=$("field");
- list.forEach((b,k)=>{b.lx=(k+.5)/n;b.style.left=b.lx*100+"%"});
+ list.forEach((b,k)=>{b.lx=(k+.5)/n;b.style.left=b.lx*100+"%";b.style.top="-12%"});
  car=.5;boost=false;let y=-12;
  run=setInterval(()=>{
   if(lock)return;
@@ -282,7 +324,7 @@ function steer(x){
  const n=(cur.fixed||cur.items).length,k=Math.max(0,Math.min(n-1,Math.floor(x*n)));
  car=(k+.5)/n;boost=true;$("ride").style.left=car*100+"%";
 }
-document.onkeydown=e=>{const n=cur&&!cur.card?(cur.fixed||cur.items).length:0;if(n&&e.key==="ArrowLeft")steer(car-1/n);if(n&&e.key==="ArrowRight")steer(car+1/n)};
+document.onkeydown=e=>{const d=["ArrowUp","ArrowRight","ArrowDown","ArrowLeft"].indexOf(e.key);if(level===4){if(d>=0){e.preventDefault();drive(d)}if(e.key===" "){e.preventDefault();fire()}return}const n=cur&&!cur.card?(cur.fixed||cur.items).length:0;if(n&&e.key==="ArrowLeft")steer(car-1/n);if(n&&e.key==="ArrowRight")steer(car+1/n)};
 function space(b,it){
  lock=true;$("things").style.animationPlayState="paused";
  const f=$("field").getBoundingClientRect(),q=b.getBoundingClientRect(),x=q.left+q.width/2-f.left,y=q.top+q.height/2-f.top,h=$("field").clientHeight;
@@ -296,6 +338,7 @@ function space(b,it){
 function shoot(b,it){
  if(lock)return;
  if(level===3){steer(b.lx);return}
+ if(level===4)return;
  if(level===2){space(b,it);return}
  lock=true;
  const f=$("field"),g=$("gun"),x=b.offsetLeft,y=b.offsetTop,px=f.clientWidth/2,py=f.clientHeight-45;
