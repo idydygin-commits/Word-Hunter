@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ru"><head><meta charset="utf-8">
 <title>Охота за словами</title>
-<meta name="claude:search" content="Яркая мультяшная игра-тир для изучения английских слов с нуля. Игрок слышит команду на английском и стреляет в нужный предмет. Первый уровень, 20 слов.">
+<meta name="claude:search" content="Яркая мультяшная игра-тир для изучения английских слов с нуля. Игрок слышит команду на английском и стреляет в нужный предмет. Word Hunter: 100 слов, четыре вида игр, тесты и словарь.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@800&display=swap" rel="stylesheet">
 <style>
@@ -59,6 +59,14 @@ button:focus-visible{outline:3px solid var(--gold)}
 #levels{margin-top:0}
 #levels .ui{padding:8px 4px}
 #over[hidden]{display:none}
+#over{justify-content:safe center}
+#logo svg{width:68%;display:block;margin:auto;flex:none}
+.aim{transform-origin:150px 48px;animation:aim 2s ease-in-out infinite}
+@keyframes aim{50%{transform:scale(1.14) rotate(45deg)}}
+#scene svg{max-height:34vh}
+#panel .ui.good{background:#3fae4a;color:#fff}
+#panel .ui.bad{background:#e23b3b;color:#fff}
+@media (prefers-reduced-motion:reduce){.aim{animation:none}}
 #over button{flex:none}
 @media (prefers-reduced-motion:reduce){.sway,.road{animation:none!important}.t svg{animation:none}.fly,.jit,#card{animation:none!important}.miss{animation:none}}
 </style></head><body><main>
@@ -74,7 +82,7 @@ button:focus-visible{outline:3px solid var(--gold)}
 <path d="M82 18H134V31H82Z" fill="url(#st)"/><path d="M82 31H122L116 39H82Z" fill="#7d879a"/><path d="M124 18L130 10H133V18" fill="#ffd23f"/><path d="M88 22H128" stroke="#fff" stroke-width="1.5"/>
 <rect x="47" y="19" width="31" height="26" rx="7" fill="url(#st)"/><path d="M50 27H75M50 37H75" stroke-width="4" stroke="#4b5468" stroke-linecap="round"/>
 <circle cx="26" cy="68" r="4" fill="#ffd23f"/></svg>
-<div id="over"><div id="scene"></div><p id="msg" style="margin:0"></p><button class="ui" id="go">Дальше</button><div class="row" id="levels" hidden></div></div></div>
+<div id="over"><div id="logo"><svg viewBox="0 0 300 120" role="img" aria-label="Word Hunter" font-family="Nunito,system-ui,sans-serif" font-weight="800" text-anchor="middle"><g font-size="72" stroke="#e23b3b" stroke-width="8" paint-order="stroke"><text x="80" y="74" fill="#ffd23f">W</text><text x="222" y="74" fill="#ffd23f">H</text></g><g class="aim" fill="none" stroke="#fff8e7" stroke-width="5" stroke-linecap="round"><circle cx="150" cy="48" r="24"/><path d="M150 14V34M150 62V82M116 48H136M164 48H184"/><circle cx="150" cy="48" r="5" fill="#e23b3b" stroke="none"/></g><text x="150" y="112" font-size="26" letter-spacing="5" fill="#fff8e7">WORD HUNTER</text></svg></div><div id="scene"></div><p id="msg" style="margin:0"></p><button class="ui" id="go">Дальше</button><div class="row" id="levels" hidden></div></div></div>
 <div class="row"><button class="ui" id="say">Повторить</button><button class="ui" id="hide">Скрыть текст</button><button class="ui" id="voice">Другой голос</button><button class="ui" id="music">Музыка: вкл</button></div>
 </main><div id="panel" hidden></div>
 <script>
@@ -150,7 +158,16 @@ function voices(){
  const score=v=>(/natural|neural/i.test(v.name)?8:0)+(/premium|enhanced/i.test(v.name)?6:0)+(/google uk|sonia|libby|serena|kate|daniel/i.test(v.name)?3:0);
  return (gb.length?gb:all.filter(v=>/^en/i.test(v.lang))).sort((a,b)=>score(b)-score(a));
 }
+let clip;
 function speak(){
+ try{
+  clip?.pause();window.speechSynthesis?.cancel();
+  clip=new Audio("audio/"+cur.text.toLowerCase().replace(/[^a-z]+/g,"-").replace(/^-|-$/g,"")+".mp3");
+  talk=true;clip.onended=()=>talk=false;
+  clip.play().catch(e=>{talk=false;if(e.name!=="AbortError")tts()});
+ }catch(e){tts()}
+}
+function tts(){
  try{const u=new SpeechSynthesisUtterance(cur.text),list=voices(),v=list[pick%list.length];u.lang="en-GB";if(v){u.voice=v;u.lang=v.lang}u.rate=.9;u.onstart=()=>talk=true;u.onend=u.onerror=()=>talk=false;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}
 }
 function others(n,k){return mix(NOUNS.filter(x=>x!==n&&x!=="house"&&x!=="tree")).slice(0,k)}
@@ -374,7 +391,7 @@ function ask(){
  panel(`<p>${k+1} из ${list.length}</p><h2>${w[f?1:0]}</h2>`+mix([w,...mix(pool.filter(x=>x!==w)).slice(0,3)]).map(o=>`<button class="ui" data-a="${o===w?1:0}">${o[t]}</button>`).join(""));
  if(!f)say(w[0]);
 }
-$("panel").onclick=e=>{const a=e.target.dataset||{};if(a.x){$("panel").hidden=true;cur=null;menu()}if(a.s)say(a.s);if(a.a){+a.a?test.ok++:test.miss.push(test.list[test.k]);if(!+a.a)boing();else pop();test.k++;ask()}};
+$("panel").onclick=e=>{const a=e.target.dataset||{};if(a.x){$("panel").hidden=true;cur=null;menu()}if(a.s)say(a.s);if(a.a&&!test.busy){test.busy=true;const right=+a.a;right?test.ok++:test.miss.push(test.list[test.k]);right?pop():boing();e.target.classList.add(right?"good":"bad");e.target.textContent=(right?"✓ ":"✗ ")+e.target.textContent;if(!right){const g=$("panel").querySelector('[data-a="1"]');g.classList.add("good");g.textContent="✓ "+g.textContent}setTimeout(()=>{test.busy=false;test.k++;ask()},right?800:1800)}};
 show();
 voices();
 $("voice").onclick=()=>{pick++;const l=voices();$("voice").textContent=l.length?"Голос "+(pick%l.length+1)+" из "+l.length:"Нет голосов";if(cur)speak()};
