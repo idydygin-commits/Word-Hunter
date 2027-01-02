@@ -1,0 +1,52 @@
+name: Voice
+on:
+  workflow_dispatch:
+    inputs:
+      voice_id:
+        description: "ElevenLabs Voice ID"
+        required: true
+        default: "ptxpFJLWmX9O3Ffk7bIj"
+permissions:
+  contents: write
+jobs:
+  voice:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Generate mp3
+        env:
+          KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+          VOICE: ${{ inputs.voice_id }}
+        run: |
+          python3 - <<'PY'
+          import json, os, re, urllib.request, urllib.error
+          html = open("index.html", encoding="utf-8").read()
+          units = json.loads(re.search(r"^const UNITS=(.*);$", html, re.M).group(1))
+          texts = []
+          for n, (_, words) in enumerate(units, 1):
+              verb = ["Shoot", "Shoot", "Get", "Jump to"][(n - 1) % 4]
+              art = " " if n in (2, 4) else " the "
+              for w in words:
+                  texts += [w[0], verb + art + w[0] + "!"]
+          os.makedirs("audio", exist_ok=True)
+          url = "https://api.elevenlabs.io/v1/text-to-speech/" + os.environ["VOICE"].strip() + "?output_format=mp3_44100_64"
+          for t in texts:
+              path = "audio/" + re.sub(r"[^a-z]+", "-", t.lower()).strip("-") + ".mp3"
+              if os.path.exists(path):
+                  continue
+              body = json.dumps({"text": t, "model_id": "eleven_multilingual_v2"}).encode()
+              req = urllib.request.Request(url, body, {"xi-api-key": os.environ["KEY"], "Content-Type": "application/json"})
+              try:
+                  data = urllib.request.urlopen(req, timeout=60).read()
+              except urllib.error.HTTPError as e:
+                  print("ERROR", e.code, e.read().decode())
+                  break
+              open(path, "wb").write(data)
+              print("ok", path)
+          PY
+      - name: Save files
+        run: |
+          git config user.name "voice-bot"
+          git config user.email "voice-bot@users.noreply.github.com"
+          git add audio
+          git diff --cached --quiet || (git commit -m "Add voice files" && git push)
