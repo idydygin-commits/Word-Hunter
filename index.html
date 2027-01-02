@@ -59,6 +59,27 @@ button:focus-visible{outline:3px solid var(--gold)}
 #levels{margin-top:0}
 #levels .ui{padding:8px 4px}
 #over[hidden]{display:none}
+.tile{display:flex;align-items:center;gap:8px;text-align:left;background:var(--c)!important}
+.tile *{pointer-events:none}
+.tile i{font-style:normal;font-size:26px}
+.tile small{display:block;font-size:10px;opacity:.65}
+#levels .tile{padding:5px 8px;font-size:14px;line-height:1.2}
+:root{height:100%}
+body{height:100%}
+main{display:flex;flex-direction:column;height:100%}
+#field{flex:1;aspect-ratio:auto!important;min-height:0}
+#things:has(#card){inset:0}
+#card .nav{width:88%}
+#card .nav button{flex:1 1 0;min-width:0}
+#hud span:not(:empty){background:#ffffff1a;border-radius:8px;padding:2px 10px}
+#say,#hide,#music{display:flex;flex-direction:column;align-items:center;background:#2b2856;color:var(--paper);box-shadow:0 4px 0 #0008;border-radius:16px;padding:8px 2px;font-size:11px}
+#say::before,#hide::before,#music::before{font-size:22px}
+#say::before{content:"🔊"}#hide::before{content:"👁"}#music::before{content:"🎵"}
+#voice{display:none}
+#field:has(#card) :is(#gun,#ride,#hero){visibility:hidden}
+#card .nav .ui{background:var(--ink);color:var(--paper);padding:16px 4px;font-size:15px}
+#levels .tile{padding:min(12px,1.4vh) 8px}
+#logo svg{max-height:18vh}
 #hud{align-items:center;gap:8px}
 #home{font:inherit;font-size:13px;padding:2px 10px;border:0;border-radius:8px;background:var(--paper);color:var(--ink);cursor:pointer}
 .t.poster{width:27%}
@@ -154,7 +175,7 @@ const BG={1:`url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' vie
 const SPOTS=[[20,22],[50,18],[80,24],[20,52],[52,48],[80,55],[25,82],[55,80],[82,83]];
 let queue,i,wrong,learned,mistakes,cur,lock,hidden=false;
 
-const UNITS=[["Питомцы",[["cat","кот","🐱"],["dog","собака","🐶"],["fish","рыба","🐟"],["bird","птица","🐦"],["horse","лошадь","🐴"],["cow","корова","🐮"],["pig","свинья","🐷"],["sheep","овца","🐑"],["mouse","мышь","🐭"],["rabbit","кролик","🐰"]]],["Цвета",[["red","красный",""],["blue","синий",""],["green","зелёный",""],["yellow","жёлтый",""],["black","чёрный",""],["white","белый",""],["brown","коричневый",""],["pink","розовый",""],["grey","серый",""],["purple","фиолетовый",""]]],["Фрукты",[["apple","яблоко","🍎"],["banana","банан","🍌"],["orange","апельсин","🍊"],["lemon","лимон","🍋"],["pear","груша","🍐"],["grape","виноград","🍇"],["strawberry","клубника","🍓"],["melon","дыня","🍈"],["fruit","фрукты","🍎🍌"],["juice","сок","🧃"]]],["Числа",[["one","один","1"],["two","два","2"],["three","три","3"],["four","четыре","4"],["five","пять","5"],["six","шесть","6"],["seven","семь","7"],["eight","восемь","8"],["nine","девять","9"],["ten","десять","10"]]],["Звери",[["lion","лев","🦁"],["tiger","тигр","🐯"],["elephant","слон","🐘"],["monkey","обезьяна","🐵"],["bear","медведь","🐻"],["snake","змея","🐍"],["frog","лягушка","🐸"],["duck","утка","🦆"],["chicken","курица","🐔"],["spider","паук","🕷️"]]],["Овощи",[["potato","картофель","🥔"],["tomato","помидор","🍅"],["carrot","морковь","🥕"],["onion","лук","🧅"],["bean","фасоль","🫘"],["pepper","перец","🫑"],["salad","салат","🥗"],["vegetable","овощи","🥦🥕"],["mushroom","гриб","🍄"],["rice","рис","🍚"]]],["Еда",[["bread","хлеб","🍞"],["egg","яйцо","🥚"],["cheese","сыр","🧀"],["meat","мясо","🍖"],["soup","суп","🍲"],["pasta","паста","🍝"],["sandwich","бутерброд","🥪"],["pizza","пицца","🍕"],["butter","сливочное масло","🧈"],["salt","соль","🧂"]]],["Напитки",[["water","вода","💧"],["milk","молоко","🥛"],["tea","чай","🍵"],["coffee","кофе","☕"],["cake","торт","🍰"],["chocolate","шоколад","🍫"],["sugar","сахар","🍬"],["ice cream","мороженое","🍨"],["biscuit","печенье","🍪"],["yogurt","йогурт","🥣"]]],["Посуда",[["cup","чашка",""],["glass","стакан","🥤"],["plate","тарелка","🍽️"],["bowl","миска","🥣"],["knife","нож","🔪"],["fork","вилка","🍴"],["spoon","ложка","🥄"],["bottle","бутылка","🍾"],["box","коробка","📦"],["bag","сумка","👜"]]],["Дом",[["house","дом","🏠"],["flat","квартира","🏢"],["room","комната","🛋️"],["kitchen","кухня","🍳"],["bathroom","ванная","🛁"],["bedroom","спальня","🛏️"],["garden","сад","🏡"],["door","дверь","🚪"],["window","окно","🪟"],["wall","стена","🧱"]]]];
+const UNITS=[["Питомцы",[["cat","кот","🐱"],["dog","собака","🐶"],["fish","рыба","🐟"],["bird","птица","🐦"],["horse","лошадь","🐴"],["cow","корова","🐮"],["pig","свинья","🐷"],["sheep","овца","🐑"],["mouse","мышь","🐭"],["rabbit","кролик","🐰"]]],["Цвета",[["red","красный",""],["blue","синий",""],["green","зелёный",""],["yellow","жёлтый",""],["black","чёрный",""],["white","белый",""],["brown","коричневый",""],["pink","розовый",""],["grey","серый",""],["purple","фиолетовый",""]]],["Фрукты",[["apple","яблоко","🍎"],["banana","банан","🍌"],["orange","апельсин","🍊"],["lemon","лимон","🍋"],["pear","груша","🍐"],["grape","виноград","🍇"],["strawberry","клубника","🍓"],["melon","дыня","🍈"],["fruit","фрукты","🍎🍌"],["pineapple","ананас","🍍"]]],["Числа",[["one","один","1"],["two","два","2"],["three","три","3"],["four","четыре","4"],["five","пять","5"],["six","шесть","6"],["seven","семь","7"],["eight","восемь","8"],["nine","девять","9"],["ten","десять","10"]]],["Звери",[["lion","лев","🦁"],["tiger","тигр","🐯"],["elephant","слон","🐘"],["monkey","обезьяна","🐵"],["bear","медведь","🐻"],["snake","змея","🐍"],["frog","лягушка","🐸"],["duck","утка","🦆"],["chicken","курица","🐔"],["spider","паук","🕷️"]]],["Овощи",[["potato","картофель","🥔"],["tomato","помидор","🍅"],["carrot","морковь","🥕"],["onion","лук","🧅"],["bean","фасоль","🫘"],["pepper","перец","🫑"],["salad","салат","🥗"],["vegetable","овощи","🥦🥕"],["mushroom","гриб","🍄"],["rice","рис","🍚"]]],["Еда",[["bread","хлеб","🍞"],["egg","яйцо","🥚"],["cheese","сыр","🧀"],["meat","мясо","🍖"],["soup","суп","🍲"],["pasta","паста","🍝"],["sandwich","бутерброд","🥪"],["pizza","пицца","🍕"],["butter","сливочное масло","🧈"],["salt","соль","🧂"]]],["Напитки",[["water","вода","💧"],["milk","молоко","🥛"],["tea","чай","🍵"],["coffee","кофе","☕"],["cake","торт","🍰"],["chocolate","шоколад","🍫"],["sugar","сахар","🍬"],["ice cream","мороженое","🍨"],["biscuit","печенье","🍪"],["juice","сок","🧃"]]],["Посуда",[["cup","чашка",""],["glass","стакан","🥤"],["plate","тарелка","🍽️"],["bowl","миска","🥣"],["knife","нож","🔪"],["fork","вилка","🍴"],["spoon","ложка","🥄"],["bottle","бутылка","🍾"],["box","коробка","📦"],["bag","сумка","👜"]]],["Дом",[["house","дом","🏠"],["flat","квартира","🏢"],["room","комната","🛋️"],["kitchen","кухня","🍳"],["bathroom","ванная","🛁"],["bedroom","спальня","🛏️"],["garden","сад","🏡"],["door","дверь","🚪"],["window","окно","🪟"],["wall","стена","🧱"]]]];
 const INFO={};UNITS.forEach(u=>u[1].forEach(w=>INFO[w[0]]=w));
 const HUE={red:"#e23b3b",blue:"#3566e8",green:"#2f9e44",yellow:"#ffd23f",black:"#222",white:"#fff",brown:"#8a4b1f",pink:"#ff8fb1",grey:"#9aa0a6",purple:"#8b4fe0"};
 let unit=1;
@@ -400,7 +421,7 @@ $("go").onclick=()=>{page=2;show()};
 const done=()=>{try{return JSON.parse(localStorage.getItem("wh-done"))||[]}catch(e){return[]}};
 function menu(){
  const d=done();
- $("levels").innerHTML=UNITS.map((u,k)=>`<button class="ui" data-l="${k+1}">${d.includes(k+1)?"★ ":""}${k+1}. ${u[0]}</button>`).join("")+`<button class="ui" data-t="0">Тест 1–50</button><button class="ui" data-t="1">Тест 51–100</button><button class="ui" data-w="1">Мой словарь</button>`;
+ $("levels").innerHTML=UNITS.map((u,k)=>`<button class="ui tile" data-l="${k+1}" style="--c:${["#ffd1a1","#c9b6ff","#ffb3b3","#a8e0ff","#ffe08a","#b9eda5","#f7c59f","#a6ead8","#d5dcf0","#ffc2e2"][k]}"><i>${["🐶","🎨","🍎","🔢","🦁","🥕","🍞","🥤","🍽️","🏠"][k]}</i><span>${u[0]}<small>уровень ${k+1}${d.includes(k+1)?" ★":""}</small></span></button>`).join("")+`<button class="ui" data-t="0">🏆 Тест 1–50</button><button class="ui" data-t="1">🏆 Тест 51–100</button><button class="ui" data-w="1">📖 Словарь</button>`;
 }
 $("levels").onclick=e=>{const a=e.target.dataset||{};if(a.l){play();start(+a.l)}if(a.t)quiz(+a.t);if(a.w)dictionary()};
 const say=t=>{cur={text:t};speak()};
@@ -418,7 +439,7 @@ function ask(){
  panel(`<p>${k+1} из ${list.length}</p><h2>${w[f?1:0]}</h2>`+mix([w,...mix(pool.filter(x=>x!==w)).slice(0,3)]).map(o=>`<button class="ui" data-a="${o===w?1:0}">${o[t]}</button>`).join(""));
  if(!f)say(w[0]);
 }
-$("panel").onclick=e=>{const a=e.target.dataset||{};if(a.x){$("panel").hidden=true;cur=null;menu()}if(a.s)say(a.s);if(a.a&&!test.busy){test.busy=true;const right=+a.a;right?test.ok++:test.miss.push(test.list[test.k]);right?pop():boing();e.target.classList.add(right?"good":"bad");e.target.textContent=(right?"✓ ":"✗ ")+e.target.textContent;if(!right){const g=$("panel").querySelector('[data-a="1"]');g.classList.add("good");g.textContent="✓ "+g.textContent}setTimeout(()=>{test.busy=false;test.k++;ask()},right?800:1800)}};
+$("panel").onclick=e=>{const a=e.target.dataset||{};if(a.x){$("panel").hidden=true;cur=null;menu()}if(a.s)say(a.s);if(a.a&&!test.busy){test.busy=true;const right=+a.a;right?test.ok++:test.miss.push(test.list[test.k]);right?pop():boing();say(test.list[test.k][0]);e.target.classList.add(right?"good":"bad");e.target.textContent=(right?"✓ ":"✗ ")+e.target.textContent;if(!right){const g=$("panel").querySelector('[data-a="1"]');g.classList.add("good");g.textContent="✓ "+g.textContent}setTimeout(()=>{test.busy=false;test.k++;ask()},right?1500:2300)}};
 show();
 voices();
 $("voice").onclick=()=>{pick++;const l=voices();$("voice").textContent=l.length?"Голос "+(pick%l.length+1)+" из "+l.length:"Нет голосов";if(cur)speak()};
