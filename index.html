@@ -59,6 +59,9 @@ button:focus-visible{outline:3px solid var(--gold)}
 #levels{margin-top:0}
 #levels .ui{padding:8px 4px}
 #over[hidden]{display:none}
+#field.sheriff:not(:has(#card))::after{content:"";position:absolute;left:8px;bottom:6px;width:68px;height:78px;background:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 92'><path fill='%23ffd23f' stroke='%2314122b' stroke-width='3' stroke-linejoin='round' d='M40 3L50 26L75 28L56 45L62 70L40 57L18 70L24 45L5 28L30 26Z'/><rect x='4' y='70' width='72' height='20' rx='5' fill='%23fff8e7' stroke='%2314122b' stroke-width='3'/><text x='40' y='85' text-anchor='middle' font-family='sans-serif' font-weight='bold' font-size='14' fill='%2314122b'>SHERIFF</text></svg>") center/contain no-repeat}
+.jail{position:absolute;left:0;right:0;top:0;aspect-ratio:100/66;z-index:3;border:4px solid #c9ced9;border-radius:8px;background:repeating-linear-gradient(90deg,transparent 0 12px,#c9ced9 12px 16px);opacity:0;transform:translateY(-34px);transition:transform .25s ease-in .3s,opacity .1s .3s;pointer-events:none}
+.t.free .jail{opacity:1;transform:none}
 .t .bandit{width:130%;margin:0 -15% -4px;overflow:visible;animation:none;position:relative;z-index:2}
 .bubble::before{top:40%}
 .van .bandit{background:#d9483b;border:3px solid #14122b;border-radius:10px 10px 0 0}
@@ -254,7 +257,7 @@ const GLITCH=`<svg viewBox="0 0 200 150"  role="img" aria-label="Глюк убе
 let page=0,dir=1;
 function world(){
  const cell=(x,y,bg,who,pic,w)=>`<g transform="translate(${x} ${y})"><rect width="147" height="107" rx="10" fill="${bg}" stroke="none"/><g transform="translate(34 2) scale(.8)">${who.replace(/<svg[^>]*>|<\/svg>/g,"")}</g><rect x="38" y="47" width="71" height="54" rx="10" fill="#fff8e7"/><text x="73" y="76" text-anchor="middle" font-size="28" stroke="none">${pic}</text><text x="73" y="96" text-anchor="middle" font-size="16" font-weight="800" fill="#14122b" stroke="none">${w}</text></g>`;
- return `<svg viewBox="0 0 300 220" stroke="#14122b" stroke-width="3" stroke-linejoin="round" font-family="Nunito,system-ui,sans-serif">`+cell(0,0,"#a8663a",BANDIT,"🐱","cat")+cell(153,0,"#1d1650",ALIEN,"☀️","sun")+cell(0,113,"#55596b",THIEF,"🚚","truck")+cell(153,113,"#5c94fc",THIEF,"🥚","egg")+`</svg>`;
+ return `<svg viewBox="0 0 300 220" stroke="#14122b" stroke-width="3" stroke-linejoin="round" font-family="Nunito,system-ui,sans-serif">`+cell(0,0,"#a8663a",BANDIT,"🐱","cat")+cell(153,0,"#1d1650",ALIEN,"☀️","sun")+cell(0,113,"#55596b",THIEF,"🚚","truck")+cell(153,113,"#5c94fc",IMP,"🥚","egg")+`</svg>`;
 }
 const STORY=[[0,0,"Воры украли английские слова!\n👂 Слушай → 🎯 найди → 🔓 спаси"],0,[0,0,""]];
 function show(){
@@ -348,7 +351,8 @@ const CAR=`<svg viewBox="0 0 100 130" stroke="#14122b" stroke-width="3" stroke-l
 let run,car=0,boost=false;
 const BANDIT=`<svg class="bandit" viewBox="0 0 100 62" stroke="#14122b" stroke-width="3" stroke-linejoin="round"><circle cx="50" cy="46" r="24" fill="#f2b48c"/><path d="M26 45H74V55L50 66L26 55Z" fill="#c0392b"/><circle cx="40" cy="38" r="4" fill="#14122b"/><circle cx="60" cy="38" r="4" fill="#14122b"/><g class="hat"><path d="M8 24Q50 38 92 24Q82 16 70 18Q68 -2 50 6Q32 -2 30 18Q18 16 8 24Z" fill="#4a2a16"/></g></svg>`;
 const head=art=>`<svg class="bandit" viewBox="0 0 100 62" stroke="#14122b" stroke-width="3" stroke-linejoin="round">${art}</svg>`;
-const ALIEN=head(`<ellipse cx="50" cy="38" rx="27" ry="22" fill="#6fe06f"/><ellipse cx="38" cy="38" rx="8" ry="10" fill="#14122b"/><ellipse cx="62" cy="38" rx="8" ry="10" fill="#14122b"/><circle cx="40" cy="34" r="3" fill="#fff"/><circle cx="64" cy="34" r="3" fill="#fff"/><path d="M40 53Q50 58 60 53" fill="none"/><g class="hat"><path d="M22 27Q26 2 50 4T78 27Z" fill="#c0392b"/><circle cx="50" cy="15" r="6" fill="#fff"/></g>`);
+const ALIEN=head(`<g class="hat"><path d="M30 34Q32 4 50 4T70 34Z" fill="#7dffea"/><path d="M38 20l10 5M62 20l-10 5" fill="none"/><circle cx="43" cy="28" r="3" fill="#14122b"/><circle cx="57" cy="28" r="3" fill="#14122b"/></g><ellipse cx="50" cy="42" rx="46" ry="14" fill="#8b93a7"/><path d="M12 40Q50 30 88 40" fill="none"/><g fill="#ff4d4d"><circle cx="22" cy="45" r="4"/><circle cx="40" cy="49" r="4"/><circle cx="60" cy="49" r="4"/><circle cx="78" cy="45" r="4"/></g>`);
+const IMP=head(`<path d="M22 22L16 2L38 14ZM78 22L84 2L62 14Z" fill="#ffd23f"/><ellipse cx="50" cy="36" rx="30" ry="25" fill="#8b4fe0"/><circle cx="39" cy="31" r="7" fill="#fff"/><circle cx="61" cy="31" r="7" fill="#fff"/><circle cx="41" cy="33" r="3" fill="#14122b"/><circle cx="59" cy="33" r="3" fill="#14122b"/><path d="M29 20l17 7M71 20l-17 7" fill="none"/><path d="M34 46Q50 60 66 46L60 49L56 46L50 51L44 46L40 49Z" fill="#fff"/>`);
 const THIEF=head(`<circle cx="50" cy="40" r="22" fill="#f2b48c"/><path d="M28 32H72V46H28Z" fill="#14122b"/><circle cx="40" cy="39" r="4" fill="#fff"/><circle cx="60" cy="39" r="4" fill="#fff"/><path d="M40 55Q50 50 60 55" fill="none"/><g class="hat"><path d="M27 28Q28 4 50 4T73 28Z" fill="#555b6e"/><path d="M25 23H75V31H25Z" fill="#ffd23f"/></g>`);
 function exit(){
  if(lock)return;
@@ -365,7 +369,9 @@ function next(){
  if(level===2&&!cur.fixed){box.className="sway";[...box.children||[]].forEach(b=>b.className="t bubble")}
  if(level===1){const list=[...box.children||[]];list.forEach((b,k)=>{b.className="t poster";b.style.left=(k%2?73:27)+"%";b.style.top=(k<2?32:79)+"%";b.insertAdjacentHTML("afterbegin",BANDIT);b.insertAdjacentHTML("beforeend",'<i class="bars"></i><i class="lock"></i>')})}
  if(level===3)[...box.children||[]].forEach(b=>b.className="t van");
- if(level>1)[...box.children||[]].forEach(b=>b.insertAdjacentHTML("afterbegin",level===2?ALIEN:THIEF));
+ if(level>1)[...box.children||[]].forEach(b=>b.insertAdjacentHTML("afterbegin",level===2?ALIEN:level===3?THIEF:IMP));
+ [...box.children||[]].forEach(b=>b.insertAdjacentHTML("beforeend",'<i class="jail"></i>'));
+ if(level===1)$("field").className="sheriff";
  if(level===3)race([...box.children||[]]);
  if(level===4){$("hero").style.display="block";const list=[...box.children||[]];list.forEach((b,k)=>{b.className="t block";b.style.left=(k+.5)/list.length*100+"%";b.style.top="48%"})}
 }
@@ -428,11 +434,11 @@ function shoot(b,it){
 function hit(b,it,x,y){
  if(it.ok){pop();cur.words.forEach(w=>learned.add(w));
   b.classList.add("free");
-  b.querySelector(".hat")?.animate?.([{transform:"none"},{transform:"translate(45px,-40px) rotate(200deg)"}],{duration:700,fill:"forwards"});
+  if(level!==2)b.querySelector(".hat")?.animate?.([{transform:"none"},{transform:"translate(45px,-40px) rotate(200deg)"}],{duration:700,fill:"forwards"});
   dot(x,y,70,"#fff8e7",0,0,220);
   for(let k=0;k<18;k++){const t=k/18*6.283,r=45+Math.random()*50;dot(x,y,6+Math.random()*12,["#ffd23f","#f08a24","#e23b3b"][k%3],Math.cos(t)*r,Math.sin(t)*r,550)}
   dot(x,y,0,"",$("field").clientWidth*.82-x,14-y,900,it.n);
-  i++;setTimeout(next,1000);
+  i++;setTimeout(next,1500);
  }else{
   lock=false;mistakes++;boing();b.classList.remove("miss");void b.offsetWidth;b.classList.add("miss");
   if(!cur.missed){cur.missed=true;if(!cur.boss&&wrong.length<6){const again=queue[i];wrong.push(again);queue.push(()=>Object.assign(again(),{boss:true}))}}
