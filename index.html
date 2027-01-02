@@ -63,8 +63,14 @@ button:focus-visible{outline:3px solid var(--gold)}
 #home{font:inherit;font-size:13px;padding:2px 10px;border:0;border-radius:8px;background:var(--paper);color:var(--ink);cursor:pointer}
 .t.poster{width:27%}
 .t.poster svg{animation:none}
-.t.poster svg:last-child{background:#f3d9a0;border:3px solid #14122b;border-radius:6px;padding:6%}
-.t.poster .bandit{width:80%;margin:0 auto -4px}
+.t.poster svg:not(.bandit){transition:transform .6s ease-out;background:#f3d9a0;border:3px solid #14122b;border-radius:6px;padding:6%}
+.t.poster .bandit{width:80%;margin:0 auto -4px;overflow:visible}
+.bars{position:absolute;left:0;right:0;bottom:0;height:62%;border:4px solid #3b3f4a;border-radius:6px;background:repeating-linear-gradient(90deg,transparent 0 17px,#3b3f4a 17px 21px);transition:.4s}
+.lock{position:absolute;left:50%;bottom:-7px;width:22px;height:17px;translate:-50% 0;background:#ffc400;border:2px solid #14122b;border-radius:4px;transition:.5s ease-in}
+.lock::before{content:"";position:absolute;left:3px;bottom:100%;width:8px;height:7px;border:3px solid #aab3c2;border-bottom:0;border-radius:8px 8px 0 0}
+.t.free .bars{opacity:0;transform:translateY(25px)}
+.t.free .lock{opacity:0;transform:translateY(45px) rotate(120deg)}
+.t.poster.free svg:not(.bandit){transform:translateY(-22px) scale(1.15)}
 .t.poster.miss .bandit{animation:s .3s}
 #over{position:fixed;inset:0;padding:8px 12px;max-width:484px;margin:auto}
 #levels{gap:6px}
@@ -183,7 +189,7 @@ function tts(){
  try{const u=new SpeechSynthesisUtterance(cur.text),list=voices(),v=list[pick%list.length];u.lang="en-GB";if(v){u.voice=v;u.lang=v.lang}u.rate=.9;u.onstart=()=>talk=true;u.onend=u.onerror=()=>talk=false;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}
 }
 function others(n,k){return mix(NOUNS.filter(x=>x!==n&&x!=="house"&&x!=="tree")).slice(0,k)}
-const verb=()=>level===3?"Get":level===4?"Jump to":level===1?"Wanted:":"Shoot";
+const verb=()=>level===3?"Get":level===4?"Jump to":level===1?"Free":"Shoot";
 function noun(n,set){return{text:verb()+" the "+n+"!",words:[verb().split(" ")[0].toLowerCase(),n],items:mix([{n,ok:1},...(set?set.filter(x=>x!==n):others(n,3)).map(x=>({n:x}))])}}
 const card=(text,n,ru,c)=>()=>({card:1,text,n,ru,c});
 function color(k){
@@ -203,10 +209,11 @@ function dont(){
 const GLITCH=`<svg viewBox="0 0 200 150"  role="img" aria-label="Глюк убегает с украденными красками" stroke="#fff8e7" stroke-width="3" stroke-linejoin="round"><path d="M45 130L38 92L20 80L42 70L36 34L66 50L80 14L100 46L128 24L126 60L152 66L132 86L140 130L118 116L102 136L84 116L66 138Z" fill="#8b4fe0"/><circle cx="70" cy="76" r="14" fill="#fff8e7"/><circle cx="107" cy="72" r="10" fill="#fff8e7"/><circle cx="73" cy="79" r="6" fill="#14122b" stroke="none"/><circle cx="105" cy="74" r="4" fill="#14122b" stroke="none"/><path d="M62 98Q90 122 118 94L106 100L98 94L90 104L80 96L72 102Z" fill="#14122b"/><path d="M140 96Q128 140 164 140T180 98L170 88H150Z" fill="#c98d52"/><circle cx="150" cy="82" r="9" fill="#e23b3b"/><circle cx="165" cy="76" r="9" fill="#3566e8"/><circle cx="175" cy="88" r="9" fill="#3fae4a"/><circle cx="161" cy="91" r="9" fill="#ffd23f"/></svg>`;
 let page=0,dir=1;
 function world(){
- const bandit=(x,y,w,k)=>`<g transform="translate(${x} ${y}) scale(${k})"><g class="fly" style="animation-delay:-${x%7/5}s"><path d="M-26 66l-8 22M26 66l8 22" fill="none"/><rect x="-34" y="0" width="68" height="68" rx="10" fill="#fff1d6"/><path d="M-34 14H34V32L0 38L-34 32Z" fill="#14122b"/><circle cx="-13" cy="23" r="5" fill="#fff"/><circle cx="13" cy="23" r="5" fill="#fff"/><path d="M-46 2Q0 14 46 2Q38 -8 22 -6Q20 -34 0 -26Q-20 -34 -22 -6Q-38 -8 -46 2Z" fill="#8a4b1f"/><text y="58" text-anchor="middle" font-size="20" font-weight="800" fill="#14122b" stroke="none">${w}</text></g></g>`;
- return `<svg viewBox="0 0 300 220" stroke="#14122b" stroke-width="3" stroke-linejoin="round" font-family="Nunito,system-ui,sans-serif"><defs><linearGradient id="west" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5b2a72"/><stop offset=".7" stop-color="#ff9a4a"/></linearGradient></defs><path d="M0 0H300V220H0Z" fill="url(#west)" stroke="none"/><circle cx="150" cy="135" r="46" fill="#ffd23f" stroke="none"/><path d="M0 170V120H22L30 98H68L76 125L95 170ZM215 170L232 112H270L278 130H300V170Z" fill="#8c3b3b"/><path d="M0 168H300V220H0Z" fill="#e0a050"/><path d="M270 205V150M270 180H254V162M270 172H286V156" fill="none" stroke="#2f7d3a" stroke-width="11" stroke-linecap="round"/><rect x="82" y="10" width="136" height="42" rx="4" fill="#f3d9a0"/><text x="150" y="40" text-anchor="middle" font-size="28" font-weight="800" fill="#7a1f1f" stroke="none">WANTED</text>${bandit(68,105,"DOG",.9)}${bandit(150,92,"CAT",1.15)}${bandit(232,108,"SUN",.85)}</svg>`;
+ const cage=(x,y,w,k)=>`<g transform="translate(${x} ${y}) scale(${k})"><rect x="-34" y="0" width="68" height="62" rx="8" fill="#fff1d6"/><text y="39" text-anchor="middle" font-size="22" font-weight="800" fill="#14122b" stroke="none">${w}</text><path d="M-27 0V62M27 0V62M0 0V17M0 47V62M-34 0H34M-34 62H34" fill="none" stroke="#3b3f4a" stroke-width="5"/><rect x="-9" y="56" width="18" height="14" rx="3" fill="#ffc400"/></g>`;
+ const boss=`<g transform="translate(150 78)"><path d="M-30 62L-22 20H22L30 62Z" fill="#3b2a5a"/><circle cy="10" r="20" fill="#f2b48c"/><path d="M-20 12H20V22L0 34L-20 22Z" fill="#c0392b"/><circle cx="-8" cy="6" r="3" fill="#14122b"/><circle cx="8" cy="6" r="3" fill="#14122b"/><path d="M-36 -3Q0 10 36 -3Q30 -11 17 -9Q16 -32 0 -24Q-16 -32 -17 -9Q-30 -11 -36 -3Z" fill="#4a2a16"/></g>`;
+ return `<svg viewBox="0 0 300 220" stroke="#14122b" stroke-width="3" stroke-linejoin="round" font-family="Nunito,system-ui,sans-serif"><defs><linearGradient id="west" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5b2a72"/><stop offset=".7" stop-color="#ff9a4a"/></linearGradient></defs><path d="M0 0H300V220H0Z" fill="url(#west)" stroke="none"/><circle cx="150" cy="135" r="46" fill="#ffd23f" stroke="none"/><path d="M0 170V120H22L30 98H68L76 125L95 170ZM215 170L232 112H270L278 130H300V170Z" fill="#8c3b3b"/><path d="M0 168H300V220H0Z" fill="#e0a050"/><path d="M270 205V150M270 180H254V162M270 172H286V156" fill="none" stroke="#2f7d3a" stroke-width="11" stroke-linecap="round"/><rect x="82" y="10" width="136" height="42" rx="4" fill="#f3d9a0"/><text x="150" y="40" text-anchor="middle" font-size="28" font-weight="800" fill="#7a1f1f" stroke="none">HELP!</text>${boss}${cage(62,120,"CAT",1)}${cage(238,125,"SUN",.95)}</svg>`;
 }
-const STORY=[[0,0,"Слова-бандиты захватили город! Выслушай приказ на английском, найди нужного и бей без промаха. Каждое пойманное слово остаётся у тебя."],0,[0,0,""]];
+const STORY=[[0,0,"Бандиты захватили слова! Слушай команду на английском, найди нужное слово и освободи его. Каждое спасённое слово остаётся с тобой."],0,[0,0,""]];
 function show(){
  const [g,v,t]=STORY[page];$("scene").innerHTML=world(g,v);$("msg").textContent=t;$("go").textContent="Начать охоту";$("go").hidden=page>1;$("levels").hidden=page<2;$("scene").hidden=page>1;if(page>1){menu();$("msg").textContent="Выбери уровень"}
 }
@@ -310,7 +317,7 @@ function next(){
  build();
  if(!cur||cur.card||i>=queue.length)return;
  if(level===2&&!cur.fixed){box.className="sway"}
- if(level===1){const list=[...box.children||[]];list.forEach((b,k)=>{b.className="t poster";b.style.left=(k%2?73:27)+"%";b.style.top=(k<2?32:79)+"%";b.insertAdjacentHTML("afterbegin",BANDIT)})}
+ if(level===1){const list=[...box.children||[]];list.forEach((b,k)=>{b.className="t poster";b.style.left=(k%2?73:27)+"%";b.style.top=(k<2?32:79)+"%";b.insertAdjacentHTML("afterbegin",BANDIT);b.insertAdjacentHTML("beforeend",'<i class="bars"></i><i class="lock"></i>')})}
  if(level===3)race([...box.children||[]]);
  if(level===4){$("hero").style.display="block";const list=[...box.children||[]];list.forEach((b,k)=>{b.className="t block";b.style.left=(k+.5)/list.length*100+"%";b.style.top="48%"})}
 }
@@ -358,7 +365,7 @@ function shoot(b,it){
  if(level===3){steer(b.lx);return}
  if(level===2){space(b,it);return}
  lock=true;
- const f=$("field"),g=$("gun"),x=b.offsetLeft,y=b.offsetTop,px=f.clientWidth/2,py=f.clientHeight-45;
+ const f=$("field"),g=$("gun"),x=b.offsetLeft,y=b.offsetTop+(level===1?b.offsetHeight/2-6:0),px=f.clientWidth/2,py=f.clientHeight-45;
  const a=Math.atan2(x-px,py-y);
  g.style.transform=a<0?`rotate(${a+Math.PI/2}rad) scaleX(-1)`:`rotate(${a-Math.PI/2}rad) scaleX(1)`;
  setTimeout(()=>{
@@ -372,8 +379,8 @@ function shoot(b,it){
 }
 function hit(b,it,x,y){
  if(it.ok){pop();cur.words.forEach(w=>learned.add(w));
-  b.classList.add("boom");
-  if(level===1)b.querySelector(".hat")?.animate?.([{transform:"none"},{transform:"translate(25px,-60px) rotate(220deg)"}],{duration:350,fill:"forwards"});
+  b.classList.add(level===1?"free":"boom");
+  if(level===1)b.querySelector(".hat")?.animate?.([{transform:"none"},{transform:"translate(45px,-40px) rotate(200deg)"}],{duration:700,fill:"forwards"});
   dot(x,y,70,"#fff8e7",0,0,220);
   for(let k=0;k<18;k++){const t=k/18*6.283,r=45+Math.random()*50;dot(x,y,6+Math.random()*12,["#ffd23f","#f08a24","#e23b3b"][k%3],Math.cos(t)*r,Math.sin(t)*r,550)}
   dot(x,y,0,"",0,-40,900,it.n);
