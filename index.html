@@ -59,6 +59,13 @@ button:focus-visible{outline:3px solid var(--gold)}
 #levels{margin-top:0}
 #levels .ui{padding:8px 4px}
 #over[hidden]{display:none}
+#hud{align-items:center;gap:8px}
+#home{font:inherit;font-size:13px;padding:2px 10px;border:0;border-radius:8px;background:var(--paper);color:var(--ink);cursor:pointer}
+.t.poster{width:27%}
+.t.poster svg{animation:none}
+.t.poster svg:last-child{background:#f3d9a0;border:3px solid #14122b;border-radius:6px;padding:6%}
+.t.poster .bandit{width:80%;margin:0 auto -4px}
+.t.poster.miss .bandit{animation:s .3s}
 #over{position:fixed;inset:0;padding:8px 12px;max-width:484px;margin:auto}
 #levels{gap:6px}
 #levels .ui{flex:1 1 40%;padding:6px 2px;font-size:12px}
@@ -75,7 +82,7 @@ button:focus-visible{outline:3px solid var(--gold)}
 #over button{flex:none}
 @media (prefers-reduced-motion:reduce){.sway,.road{animation:none!important}.t svg{animation:none}.fly,.jit,#card{animation:none!important}.miss{animation:none}}
 </style></head><body><main>
-<div id="hud"><span id="step"></span><span id="words"></span></div>
+<div id="hud"><button id="home">☰ Меню</button><span id="step"></span><span id="words"></span></div>
 <div id="cmd" aria-live="polite"></div>
 <div id="field"><div id="things"></div><div id="ride"></div><div id="hero"><svg viewBox="0 0 80 100" stroke="#14122b" stroke-width="3" stroke-linejoin="round"><path d="M24 74L18 96H34L40 80L46 96H62L56 74Z" fill="#6b3fc0"/><path d="M16 89H35V99H10Q9 91 16 89ZM45 89H64Q71 91 70 99H45Z" fill="#8a4b1f"/><path d="M22 48H58V78H22Z" fill="#ffd23f"/><path d="M22 52L8 66M58 52L70 34" fill="none" stroke-width="8" stroke="#f2b48c"/><path d="M66 44L75 8" fill="none" stroke="#8a4b1f" stroke-width="6"/><path d="M62 2L80 7L77 19L59 14Z" fill="#aab3c2"/><circle cx="70" cy="34" r="5" fill="#f2b48c"/><circle cx="40" cy="32" r="20" fill="#f2b48c"/><path d="M16 28Q16 3 40 3T64 28Z" fill="#e23b3b"/><path d="M36 4H44V27H36Z" fill="#fff8e7"/><path d="M10 27H70V33H10Z" fill="#b82c2c"/><circle cx="34" cy="36" r="3" fill="#14122b"/><circle cx="48" cy="36" r="3" fill="#14122b"/><path d="M34 44Q41 50 48 44" fill="none"/></svg></div>
 <svg id="gun" viewBox="0 0 140 90" stroke="#14122b" stroke-width="2.5" stroke-linejoin="round" aria-hidden="true">
@@ -137,7 +144,7 @@ add("bed","#3566e8",`<path d="M10 22V88M90 52V88" fill="none" stroke-width="8"/>
 add("lamp","#ffb000",`<path d="M46 48H54V84H46Z" fill="#aab3c2"/><path d="M28 84H72V92H28Z" fill="#aab3c2"/><path d="M32 12H68L82 50H18Z" fill="X"/>`);
 add("candle","#fff1d6",`<path d="M38 40H62V88H38Z" fill="X"/><path d="M50 8Q66 28 50 36Q34 28 50 8Z" fill="#ff9d1c"/><path d="M24 88H76V94H24Z" fill="#ffd23f"/>`);
 add("tent","#2f9e44",`<path d="M50 14L94 86H6Z" fill="X"/><path d="M50 40L68 86H32Z" fill="#14122b"/>`);
-const BG={1:"linear-gradient(#8fd3ff 62%,#3fae4a 62%)",2:"radial-gradient(#fff 1.5px,transparent 2px) 0 0/43px 61px,linear-gradient(#05041a,#1d1650)",3:"linear-gradient(#fff 50%,transparent 0) 25% 0/6px 50px repeat-y,linear-gradient(#fff 50%,transparent 0) 50% 0/6px 50px repeat-y,linear-gradient(#fff 50%,transparent 0) 75% 0/6px 50px repeat-y,#55596b",4:`url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 480' preserveAspectRatio='none'><defs><linearGradient id='e' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='%232b2a72'/><stop offset='.55' stop-color='%238a4f9e'/><stop offset='.9' stop-color='%23ff9a62'/></linearGradient></defs><path fill='%235c94fc' d='M0 0h400v480H0z'/><g fill='%23ffd7e0' stroke='%2314122b' stroke-width='3'><path d='M30 70q-22 0-16-20 6-14 22-9 2-26 30-23 22 2 22 24 24-2 22 16-2 12-18 12z'/><path d='M270 52q-18 0-13-16 5-12 18-8 4-20 26-18 18 2 18 20 20-2 18 12-2 10-14 10z'/></g><g stroke='%2314122b' stroke-width='3'><path fill='%2300a800' d='M-20 424Q60 300 140 424z'/><path fill='%2380d010' d='M270 424q-6-34 28-32 12-26 40-12 34-6 34 22 24 4 18 22z'/><path fill='%23c84c0c' d='M0 424h400v56H0z'/><path fill='none' d='M0 452h400M40 424v28M120 424v28M200 424v28M280 424v28M360 424v28M80 452v28M160 452v28M240 452v28M320 452v28'/></g></svg>") 0 0/100% 100%`};
+const BG={1:`url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 360' preserveAspectRatio='none'><path fill='%23a8663a' d='M0 0h300v360H0z'/><path stroke='%23794422' stroke-width='3' d='M0 60h300M0 100h300M0 140h300M0 180h300M0 220h300M0 260h300M0 300h300'/><path fill='%233a1f16' stroke='%23e8b86a' stroke-width='6' d='M30 55h100v100H30zM170 55h100v100H170zM30 195h100v100H30zM170 195h100v100H170z'/><path fill='%23f3d9a0' d='M80 8h140v34H80z'/><text x='150' y='34' text-anchor='middle' font-size='26' font-family='serif' font-weight='bold' fill='%237a1f1f'>SALOON</text><path fill='%23e0a050' d='M0 322h300v38H0z'/></svg>") 0 0/100% 100%`,2:"radial-gradient(#fff 1.5px,transparent 2px) 0 0/43px 61px,linear-gradient(#05041a,#1d1650)",3:"linear-gradient(#fff 50%,transparent 0) 25% 0/6px 50px repeat-y,linear-gradient(#fff 50%,transparent 0) 50% 0/6px 50px repeat-y,linear-gradient(#fff 50%,transparent 0) 75% 0/6px 50px repeat-y,#55596b",4:`url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 480' preserveAspectRatio='none'><defs><linearGradient id='e' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='%232b2a72'/><stop offset='.55' stop-color='%238a4f9e'/><stop offset='.9' stop-color='%23ff9a62'/></linearGradient></defs><path fill='%235c94fc' d='M0 0h400v480H0z'/><g fill='%23ffd7e0' stroke='%2314122b' stroke-width='3'><path d='M30 70q-22 0-16-20 6-14 22-9 2-26 30-23 22 2 22 24 24-2 22 16-2 12-18 12z'/><path d='M270 52q-18 0-13-16 5-12 18-8 4-20 26-18 18 2 18 20 20-2 18 12-2 10-14 10z'/></g><g stroke='%2314122b' stroke-width='3'><path fill='%2300a800' d='M-20 424Q60 300 140 424z'/><path fill='%2380d010' d='M270 424q-6-34 28-32 12-26 40-12 34-6 34 22 24 4 18 22z'/><path fill='%23c84c0c' d='M0 424h400v56H0z'/><path fill='none' d='M0 452h400M40 424v28M120 424v28M200 424v28M280 424v28M360 424v28M80 452v28M160 452v28M240 452v28M320 452v28'/></g></svg>") 0 0/100% 100%`};
 const SPOTS=[[20,22],[50,18],[80,24],[20,52],[52,48],[80,55],[25,82],[55,80],[82,83]];
 let queue,i,wrong,learned,mistakes,cur,lock,hidden=false;
 
@@ -176,7 +183,7 @@ function tts(){
  try{const u=new SpeechSynthesisUtterance(cur.text),list=voices(),v=list[pick%list.length];u.lang="en-GB";if(v){u.voice=v;u.lang=v.lang}u.rate=.9;u.onstart=()=>talk=true;u.onend=u.onerror=()=>talk=false;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}
 }
 function others(n,k){return mix(NOUNS.filter(x=>x!==n&&x!=="house"&&x!=="tree")).slice(0,k)}
-const verb=()=>level===3?"Get":level===4?"Jump to":"Shoot";
+const verb=()=>level===3?"Get":level===4?"Jump to":level===1?"Wanted:":"Shoot";
 function noun(n,set){return{text:verb()+" the "+n+"!",words:[verb().split(" ")[0].toLowerCase(),n],items:mix([{n,ok:1},...(set?set.filter(x=>x!==n):others(n,3)).map(x=>({n:x}))])}}
 const card=(text,n,ru,c)=>()=>({card:1,text,n,ru,c});
 function color(k){
@@ -195,16 +202,16 @@ function dont(){
 }
 const GLITCH=`<svg viewBox="0 0 200 150"  role="img" aria-label="Глюк убегает с украденными красками" stroke="#fff8e7" stroke-width="3" stroke-linejoin="round"><path d="M45 130L38 92L20 80L42 70L36 34L66 50L80 14L100 46L128 24L126 60L152 66L132 86L140 130L118 116L102 136L84 116L66 138Z" fill="#8b4fe0"/><circle cx="70" cy="76" r="14" fill="#fff8e7"/><circle cx="107" cy="72" r="10" fill="#fff8e7"/><circle cx="73" cy="79" r="6" fill="#14122b" stroke="none"/><circle cx="105" cy="74" r="4" fill="#14122b" stroke="none"/><path d="M62 98Q90 122 118 94L106 100L98 94L90 104L80 96L72 102Z" fill="#14122b"/><path d="M140 96Q128 140 164 140T180 98L170 88H150Z" fill="#c98d52"/><circle cx="150" cy="82" r="9" fill="#e23b3b"/><circle cx="165" cy="76" r="9" fill="#3566e8"/><circle cx="175" cy="88" r="9" fill="#3fae4a"/><circle cx="161" cy="91" r="9" fill="#ffd23f"/></svg>`;
 let page=0,dir=1;
-function world(grey,villain){
- const at=(n,x,y,w)=>`<svg x="${x}" y="${y}" width="${w}" height="${w}" viewBox="0 0 100 100" stroke="#14122b" stroke-width="3" stroke-linejoin="round">${S[n].replace(/"X"/g,'"'+C[n]+'"')}</svg>`;
- return `<svg viewBox="0 0 300 200"><g style="filter:grayscale(${grey})"><path d="M0 0H300V200H0Z" fill="#8fd3ff"/><path d="M0 150Q80 120 160 145T300 135V200H0Z" fill="#3fae4a"/>${at("sun",225,8,60)+at("house",20,75,95)+at("tree",195,70,100)+at("cat",125,130,55)}</g>${villain?`<g class="fly"><g class="jit">${GLITCH.replace("<svg","<svg x='60' y='5' width='180' height='135'")}</g></g>`:""}</svg>`;
+function world(){
+ const bandit=(x,y,w,k)=>`<g transform="translate(${x} ${y}) scale(${k})"><g class="fly" style="animation-delay:-${x%7/5}s"><path d="M-26 66l-8 22M26 66l8 22" fill="none"/><rect x="-34" y="0" width="68" height="68" rx="10" fill="#fff1d6"/><path d="M-34 14H34V32L0 38L-34 32Z" fill="#14122b"/><circle cx="-13" cy="23" r="5" fill="#fff"/><circle cx="13" cy="23" r="5" fill="#fff"/><path d="M-46 2Q0 14 46 2Q38 -8 22 -6Q20 -34 0 -26Q-20 -34 -22 -6Q-38 -8 -46 2Z" fill="#8a4b1f"/><text y="58" text-anchor="middle" font-size="20" font-weight="800" fill="#14122b" stroke="none">${w}</text></g></g>`;
+ return `<svg viewBox="0 0 300 220" stroke="#14122b" stroke-width="3" stroke-linejoin="round" font-family="Nunito,system-ui,sans-serif"><defs><linearGradient id="west" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5b2a72"/><stop offset=".7" stop-color="#ff9a4a"/></linearGradient></defs><path d="M0 0H300V220H0Z" fill="url(#west)" stroke="none"/><circle cx="150" cy="135" r="46" fill="#ffd23f" stroke="none"/><path d="M0 170V120H22L30 98H68L76 125L95 170ZM215 170L232 112H270L278 130H300V170Z" fill="#8c3b3b"/><path d="M0 168H300V220H0Z" fill="#e0a050"/><path d="M270 205V150M270 180H254V162M270 172H286V156" fill="none" stroke="#2f7d3a" stroke-width="11" stroke-linecap="round"/><rect x="82" y="10" width="136" height="42" rx="4" fill="#f3d9a0"/><text x="150" y="40" text-anchor="middle" font-size="28" font-weight="800" fill="#7a1f1f" stroke="none">WANTED</text>${bandit(68,105,"DOG",.9)}${bandit(150,92,"CAT",1.15)}${bandit(232,108,"SUN",.85)}</svg>`;
 }
-const STORY=[[0,0,"Жил-был яркий мир, и у каждой вещи было своё слово."],[.6,1,"Но явился Глюк и утащил краски и слова!"],[1,0,"Мир стал серым. Слушай команды: стреляй, гоняй и прыгай, чтобы вернуть краски!"]];
+const STORY=[[0,0,"Слова-бандиты захватили город! Выслушай приказ на английском, найди нужного и бей без промаха. Каждое пойманное слово остаётся у тебя."],0,[0,0,""]];
 function show(){
- const [g,v,t]=STORY[page];$("scene").innerHTML=world(g,v);$("msg").textContent=t;$("go").textContent="Дальше";$("go").hidden=page>1;$("levels").hidden=page<2;$("scene").hidden=page>1;if(page>1){menu();$("msg").textContent="Выбери уровень"}
+ const [g,v,t]=STORY[page];$("scene").innerHTML=world(g,v);$("msg").textContent=t;$("go").textContent="Начать охоту";$("go").hidden=page>1;$("levels").hidden=page<2;$("scene").hidden=page>1;if(page>1){menu();$("msg").textContent="Выбери уровень"}
 }
 function turn(d){
- if(!$("over").hidden){if(!queue&&page+d>=0&&page+d<3){page+=d;show()}return}
+ if(!$("over").hidden){return}
  if(!cur||!cur.card)return;
  if(d<0&&!(i>0&&queue[i-1]().card))return;
  dir=d;i+=d;next();
@@ -289,6 +296,12 @@ function dot(x,y,size,color,dx,dy,ms,text){
 const SHIP=`<svg viewBox="0 0 100 100" stroke="#14122b" stroke-width="3" stroke-linejoin="round"><path d="M50 4L66 46L94 72V88L64 76H36L6 88V72L34 46Z" fill="#d7e3f4"/><path d="M50 26L59 52H41Z" fill="#38b6c9"/><path d="M38 78L44 98L50 84L56 98L62 78Z" fill="#ff9d1c"/></svg>`;
 const CAR=`<svg viewBox="0 0 100 130" stroke="#14122b" stroke-width="3" stroke-linejoin="round"><path d="M8 24H24V52H8ZM76 24H92V52H76ZM8 86H24V116H8ZM76 86H92V116H76Z" fill="#222"/><path d="M34 6H66L78 40V118H22V40Z" fill="#e23b3b"/><path d="M32 52H68L62 74H38Z" fill="#8fd3ff"/><path d="M44 8H56V48H44Z" fill="#fff8e7"/><path d="M18 112H82V124H18Z" fill="#9b1f1f"/></svg>`;
 let run,car=0,boost=false;
+const BANDIT=`<svg class="bandit" viewBox="0 0 100 62" stroke="#14122b" stroke-width="3" stroke-linejoin="round"><circle cx="50" cy="46" r="24" fill="#f2b48c"/><path d="M26 45H74V55L50 66L26 55Z" fill="#c0392b"/><circle cx="40" cy="38" r="4" fill="#14122b"/><circle cx="60" cy="38" r="4" fill="#14122b"/><g class="hat"><path d="M8 24Q50 38 92 24Q82 16 70 18Q68 -2 50 6Q32 -2 30 18Q18 16 8 24Z" fill="#4a2a16"/></g></svg>`;
+function exit(){
+ if(lock)return;
+ clearInterval(run);clip?.pause();cur=null;$("things").innerHTML="";$("ride").style.display=$("hero").style.display="none";$("cmd").textContent=$("step").textContent=$("words").textContent="";
+ $("over").hidden=false;page=2;show();
+}
 function next(){
  clearInterval(run);$("hero").style.display="none";$("hero").style.transform="";$("hero").style.left="50%";
  const box=$("things"),r=$("ride");box.className="";$("field").className="";
@@ -297,6 +310,7 @@ function next(){
  build();
  if(!cur||cur.card||i>=queue.length)return;
  if(level===2&&!cur.fixed){box.className="sway"}
+ if(level===1){const list=[...box.children||[]];list.forEach((b,k)=>{b.className="t poster";b.style.left=(k%2?73:27)+"%";b.style.top=(k<2?32:79)+"%";b.insertAdjacentHTML("afterbegin",BANDIT)})}
  if(level===3)race([...box.children||[]]);
  if(level===4){$("hero").style.display="block";const list=[...box.children||[]];list.forEach((b,k)=>{b.className="t block";b.style.left=(k+.5)/list.length*100+"%";b.style.top="48%"})}
 }
@@ -359,6 +373,7 @@ function shoot(b,it){
 function hit(b,it,x,y){
  if(it.ok){pop();cur.words.forEach(w=>learned.add(w));
   b.classList.add("boom");
+  if(level===1)b.querySelector(".hat")?.animate?.([{transform:"none"},{transform:"translate(25px,-60px) rotate(220deg)"}],{duration:350,fill:"forwards"});
   dot(x,y,70,"#fff8e7",0,0,220);
   for(let k=0;k<18;k++){const t=k/18*6.283,r=45+Math.random()*50;dot(x,y,6+Math.random()*12,["#ffd23f","#f08a24","#e23b3b"][k%3],Math.cos(t)*r,Math.sin(t)*r,550)}
   dot(x,y,0,"",0,-40,900,it.n);
@@ -374,7 +389,7 @@ function end(){
  $("scene").innerHTML=world(0,0);$("msg").textContent="Цвета вернулись! Слов: "+learned.size+". Промахов: "+mistakes+".";
  $("go").hidden=true;$("levels").hidden=false;$("scene").hidden=true;try{localStorage.setItem("wh-done",JSON.stringify([...new Set([...done(),unit])]))}catch(e){}menu();$("over").hidden=false;
 }
-$("go").onclick=()=>{page++;show()};
+$("go").onclick=()=>{page=2;show()};
 const done=()=>{try{return JSON.parse(localStorage.getItem("wh-done"))||[]}catch(e){return[]}};
 function menu(){
  const d=done();
@@ -400,6 +415,7 @@ $("panel").onclick=e=>{const a=e.target.dataset||{};if(a.x){$("panel").hidden=tr
 show();
 voices();
 $("voice").onclick=()=>{pick++;const l=voices();$("voice").textContent=l.length?"Голос "+(pick%l.length+1)+" из "+l.length:"Нет голосов";if(cur)speak()};
+$("home").onclick=exit;
 $("say").onclick=()=>cur&&speak();
 $("hide").onclick=e=>{hidden=!hidden;e.target.textContent=hidden?"Показать текст":"Скрыть текст";if(cur&&i<queue?.length)$("cmd").textContent=cur.card?"Запомни":hidden?"Слушай!":cur.text};
 let talk=false,music=true,beat=0,timer;
