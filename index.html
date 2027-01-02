@@ -8,7 +8,7 @@
 :root{color-scheme:light dark;--ink:#14122b;--paper:#fff8e7;--sky:#8fd3ff;--grass:#3fae4a;--gold:#ffd23f;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box}
 body{margin:0;background:var(--ink);color:var(--paper);font:16px/1.5 "Nunito",system-ui,sans-serif}
-main{max-width:clamp(270px,calc((100vh - 190px)*.833),460px);max-width:clamp(270px,calc((100dvh - 190px)*.833),460px);margin:auto;padding:6px 8px}
+main{max-width:clamp(270px,calc((100vh - 215px)*.833),460px);max-width:clamp(270px,calc((100dvh - 215px)*.833),460px);margin:auto;padding:6px 8px}
 #hud{display:flex;justify-content:space-between;font-size:14px}
 #cmd{min-height:52px;text-align:center;color:var(--gold);padding:4px 0;font-size:18px}
 #field{position:relative;aspect-ratio:5/6;border-radius:24px;background:linear-gradient(var(--sky) 62%,var(--grass) 62%);overflow:hidden}
@@ -59,6 +59,11 @@ button:focus-visible{outline:3px solid var(--gold)}
 #levels{margin-top:0}
 #levels .ui{padding:8px 4px}
 #over[hidden]{display:none}
+#over{position:fixed;inset:0;padding:8px 12px;max-width:484px;margin:auto}
+#levels{gap:6px}
+#levels .ui{flex:1 1 40%;padding:6px 2px;font-size:12px}
+#levels .ui[data-t],#levels .ui[data-w]{flex:1 1 28%}
+#logo svg{max-height:15vh}
 #over{justify-content:safe center}
 #logo svg{width:68%;display:block;margin:auto;flex:none}
 .aim{transform-origin:150px 48px;animation:aim 2s ease-in-out infinite}
