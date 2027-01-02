@@ -50,6 +50,11 @@ button:focus-visible{outline:3px solid var(--gold)}
 #hero{position:absolute;left:50%;bottom:12%;width:56px;translate:-50% 0;transition:left .18s,transform .18s ease-out;display:none;pointer-events:none}
 .t.block{width:22%;padding:5px;background:#e8a33a;border:3px solid #14122b;border-radius:10px;box-shadow:inset 0 0 0 3px #ffd98a}
 #say~button,#say{padding:8px 2px;font-size:12px}
+#levels{flex-wrap:wrap}
+#levels .ui{flex:1 1 40%;font-size:12px}
+#panel{position:fixed;inset:0;z-index:20;overflow:auto;background:var(--ink);padding:16px;text-align:center}
+#panel[hidden]{display:none}
+#panel .ui{display:block;width:100%;max-width:440px;margin:8px auto}
 #over{z-index:3;position:absolute;inset:0;background:var(--ink);display:flex;flex-direction:column;justify-content:center;gap:8px;padding:8px;overflow:auto;text-align:center}
 #levels{margin-top:0}
 #levels .ui{padding:8px 4px}
@@ -69,9 +74,9 @@ button:focus-visible{outline:3px solid var(--gold)}
 <path d="M82 18H134V31H82Z" fill="url(#st)"/><path d="M82 31H122L116 39H82Z" fill="#7d879a"/><path d="M124 18L130 10H133V18" fill="#ffd23f"/><path d="M88 22H128" stroke="#fff" stroke-width="1.5"/>
 <rect x="47" y="19" width="31" height="26" rx="7" fill="url(#st)"/><path d="M50 27H75M50 37H75" stroke-width="4" stroke="#4b5468" stroke-linecap="round"/>
 <circle cx="26" cy="68" r="4" fill="#ffd23f"/></svg>
-<div id="over"><div id="scene"></div><p id="msg" style="margin:0"></p><button class="ui" id="go">Дальше</button><div class="row" id="levels" hidden style="flex-wrap:wrap"><button class="ui" data-l="1" style="flex:1 1 40%">1. Звери</button><button class="ui" data-l="2" style="flex:1 1 40%">2. Вещи</button><button class="ui" data-l="3" style="flex:1 1 40%">3. Еда</button><button class="ui" data-l="4" style="flex:1 1 40%">4. Ночь</button></div></div></div>
+<div id="over"><div id="scene"></div><p id="msg" style="margin:0"></p><button class="ui" id="go">Дальше</button><div class="row" id="levels" hidden></div></div></div>
 <div class="row"><button class="ui" id="say">Повторить</button><button class="ui" id="hide">Скрыть текст</button><button class="ui" id="voice">Другой голос</button><button class="ui" id="music">Музыка: вкл</button></div>
-</main>
+</main><div id="panel" hidden></div>
 <script>
 const e=(x,y)=>`<circle cx="${x}" cy="${y}" r="4" fill="#14122b" stroke="none"/>`;
 const S={
@@ -119,11 +124,21 @@ add("bed","#3566e8",`<path d="M10 22V88M90 52V88" fill="none" stroke-width="8"/>
 add("lamp","#ffb000",`<path d="M46 48H54V84H46Z" fill="#aab3c2"/><path d="M28 84H72V92H28Z" fill="#aab3c2"/><path d="M32 12H68L82 50H18Z" fill="X"/>`);
 add("candle","#fff1d6",`<path d="M38 40H62V88H38Z" fill="X"/><path d="M50 8Q66 28 50 36Q34 28 50 8Z" fill="#ff9d1c"/><path d="M24 88H76V94H24Z" fill="#ffd23f"/>`);
 add("tent","#2f9e44",`<path d="M50 14L94 86H6Z" fill="X"/><path d="M50 40L68 86H32Z" fill="#14122b"/>`);
-const BG={1:"linear-gradient(#8fd3ff 62%,#3fae4a 62%)",2:"radial-gradient(#fff 1.5px,transparent 2px) 0 0/43px 61px,linear-gradient(#05041a,#1d1650)",3:"linear-gradient(#fff 50%,transparent 0) 25% 0/6px 50px repeat-y,linear-gradient(#fff 50%,transparent 0) 50% 0/6px 50px repeat-y,linear-gradient(#fff 50%,transparent 0) 75% 0/6px 50px repeat-y,#55596b",4:`url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 480' preserveAspectRatio='none'><defs><linearGradient id='e' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='%232b2a72'/><stop offset='.55' stop-color='%238a4f9e'/><stop offset='.9' stop-color='%23ff9a62'/></linearGradient></defs><path fill='url(%23e)' d='M0 0h400v480H0z'/><g fill='%23ffd7e0' stroke='%2314122b' stroke-width='3'><path d='M30 70q-22 0-16-20 6-14 22-9 2-26 30-23 22 2 22 24 24-2 22 16-2 12-18 12z'/><path d='M270 52q-18 0-13-16 5-12 18-8 4-20 26-18 18 2 18 20 20-2 18 12-2 10-14 10z'/></g><g stroke='%2314122b' stroke-width='3'><path fill='%2300a800' d='M-20 424Q60 300 140 424z'/><path fill='%2380d010' d='M270 424q-6-34 28-32 12-26 40-12 34-6 34 22 24 4 18 22z'/><path fill='%23c84c0c' d='M0 424h400v56H0z'/><path fill='none' d='M0 452h400M40 424v28M120 424v28M200 424v28M280 424v28M360 424v28M80 452v28M160 452v28M240 452v28M320 452v28'/></g></svg>") 0 0/100% 100%`};
+const BG={1:"linear-gradient(#8fd3ff 62%,#3fae4a 62%)",2:"radial-gradient(#fff 1.5px,transparent 2px) 0 0/43px 61px,linear-gradient(#05041a,#1d1650)",3:"linear-gradient(#fff 50%,transparent 0) 25% 0/6px 50px repeat-y,linear-gradient(#fff 50%,transparent 0) 50% 0/6px 50px repeat-y,linear-gradient(#fff 50%,transparent 0) 75% 0/6px 50px repeat-y,#55596b",4:`url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 480' preserveAspectRatio='none'><defs><linearGradient id='e' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='%232b2a72'/><stop offset='.55' stop-color='%238a4f9e'/><stop offset='.9' stop-color='%23ff9a62'/></linearGradient></defs><path fill='%235c94fc' d='M0 0h400v480H0z'/><g fill='%23ffd7e0' stroke='%2314122b' stroke-width='3'><path d='M30 70q-22 0-16-20 6-14 22-9 2-26 30-23 22 2 22 24 24-2 22 16-2 12-18 12z'/><path d='M270 52q-18 0-13-16 5-12 18-8 4-20 26-18 18 2 18 20 20-2 18 12-2 10-14 10z'/></g><g stroke='%2314122b' stroke-width='3'><path fill='%2300a800' d='M-20 424Q60 300 140 424z'/><path fill='%2380d010' d='M270 424q-6-34 28-32 12-26 40-12 34-6 34 22 24 4 18 22z'/><path fill='%23c84c0c' d='M0 424h400v56H0z'/><path fill='none' d='M0 452h400M40 424v28M120 424v28M200 424v28M280 424v28M360 424v28M80 452v28M160 452v28M240 452v28M320 452v28'/></g></svg>") 0 0/100% 100%`};
 const SPOTS=[[20,22],[50,18],[80,24],[20,52],[52,48],[80,55],[25,82],[55,80],[82,83]];
 let queue,i,wrong,learned,mistakes,cur,lock,hidden=false;
 
+const UNITS=[["Питомцы",[["cat","кот","🐱"],["dog","собака","🐶"],["fish","рыба","🐟"],["bird","птица","🐦"],["horse","лошадь","🐴"],["cow","корова","🐮"],["pig","свинья","🐷"],["sheep","овца","🐑"],["mouse","мышь","🐭"],["rabbit","кролик","🐰"]]],["Цвета",[["red","красный",""],["blue","синий",""],["green","зелёный",""],["yellow","жёлтый",""],["black","чёрный",""],["white","белый",""],["brown","коричневый",""],["pink","розовый",""],["grey","серый",""],["purple","фиолетовый",""]]],["Фрукты",[["apple","яблоко","🍎"],["banana","банан","🍌"],["orange","апельсин","🍊"],["lemon","лимон","🍋"],["pear","груша","🍐"],["grape","виноград","🍇"],["strawberry","клубника","🍓"],["melon","дыня","🍈"],["fruit","фрукты","🍎🍌"],["juice","сок","🧃"]]],["Числа",[["one","один","1"],["two","два","2"],["three","три","3"],["four","четыре","4"],["five","пять","5"],["six","шесть","6"],["seven","семь","7"],["eight","восемь","8"],["nine","девять","9"],["ten","десять","10"]]],["Звери",[["lion","лев","🦁"],["tiger","тигр","🐯"],["elephant","слон","🐘"],["monkey","обезьяна","🐵"],["bear","медведь","🐻"],["snake","змея","🐍"],["frog","лягушка","🐸"],["duck","утка","🦆"],["chicken","курица","🐔"],["spider","паук","🕷️"]]],["Овощи",[["potato","картофель","🥔"],["tomato","помидор","🍅"],["carrot","морковь","🥕"],["onion","лук","🧅"],["bean","фасоль","🫘"],["pepper","перец","🫑"],["salad","салат","🥗"],["vegetable","овощи","🥦🥕"],["mushroom","гриб","🍄"],["rice","рис","🍚"]]],["Еда",[["bread","хлеб","🍞"],["egg","яйцо","🥚"],["cheese","сыр","🧀"],["meat","мясо","🍖"],["soup","суп","🍲"],["pasta","паста","🍝"],["sandwich","бутерброд","🥪"],["pizza","пицца","🍕"],["butter","сливочное масло","🧈"],["salt","соль","🧂"]]],["Напитки",[["water","вода","💧"],["milk","молоко","🥛"],["tea","чай","🍵"],["coffee","кофе","☕"],["cake","торт","🍰"],["chocolate","шоколад","🍫"],["sugar","сахар","🍬"],["ice cream","мороженое","🍨"],["biscuit","печенье","🍪"],["yogurt","йогурт","🥣"]]],["Посуда",[["cup","чашка",""],["glass","стакан","🥤"],["plate","тарелка","🍽️"],["bowl","миска","🥣"],["knife","нож","🔪"],["fork","вилка","🍴"],["spoon","ложка","🥄"],["bottle","бутылка","🍾"],["box","коробка","📦"],["bag","сумка","👜"]]],["Дом",[["house","дом","🏠"],["flat","квартира","🏢"],["room","комната","🛋️"],["kitchen","кухня","🍳"],["bathroom","ванная","🛁"],["bedroom","спальня","🛏️"],["garden","сад","🏡"],["door","дверь","🚪"],["window","окно","🪟"],["wall","стена","🧱"]]]];
+const INFO={};UNITS.forEach(u=>u[1].forEach(w=>INFO[w[0]]=w));
+const HUE={red:"#e23b3b",blue:"#3566e8",green:"#2f9e44",yellow:"#ffd23f",black:"#222",white:"#fff",brown:"#8a4b1f",pink:"#ff8fb1",grey:"#9aa0a6",purple:"#8b4fe0"};
+let unit=1;
 function draw(n,color){
+ const w=INFO[n];
+ if(w&&(HUE[n]||!S[n]||(w[2]&&n!=="milk"&&n!=="cheese"))){
+  const d=document.createElement("div"),e=w[2],size=[...e].length>1?40:68;
+  d.innerHTML=`<svg viewBox="0 0 100 100">${HUE[n]?`<circle cx="50" cy="50" r="42" fill="${HUE[n]}" stroke="#14122b" stroke-width="4"/>`:`<circle cx="50" cy="50" r="46" fill="#fff8e7" stroke="#14122b" stroke-width="3"/><text x="50" y="52" text-anchor="middle" dominant-baseline="central" font-size="${size}" font-weight="800" fill="#14122b">${e}</text>`}</svg>`;
+  return d.firstChild;
+ }
  const d=document.createElement("div");
  d.innerHTML=`<svg viewBox="0 0 100 100" stroke="#14122b" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">${S[n].replace(/"X"/g,'"'+(color||C[n])+'"')}</svg>`;
  return d.firstChild;
@@ -164,7 +179,7 @@ function world(grey,villain){
 }
 const STORY=[[0,0,"Жил-был яркий мир, и у каждой вещи было своё слово."],[.6,1,"Но явился Глюк и утащил краски и слова!"],[1,0,"Мир стал серым. Слушай команды: стреляй, гоняй и прыгай, чтобы вернуть краски!"]];
 function show(){
- const [g,v,t]=STORY[page];$("scene").innerHTML=world(g,v);$("msg").textContent=t;$("go").textContent="Дальше";$("go").hidden=page>1;$("levels").hidden=page<2;
+ const [g,v,t]=STORY[page];$("scene").innerHTML=world(g,v);$("msg").textContent=t;$("go").textContent="Дальше";$("go").hidden=page>1;$("levels").hidden=page<2;$("scene").hidden=page>1;if(page>1){menu();$("msg").textContent="Выбери уровень"}
 }
 function turn(d){
  if(!$("over").hidden){if(!queue&&page+d>=0&&page+d<3){page+=d;show()}return}
@@ -188,19 +203,15 @@ function extra(){
  two.forEach(([w,n,ru,sz])=>queue.push(()=>({card:1,text:w,n,ru,size:sz})));
  queue.push(...[0,1,0,1,1,0].map(k=>()=>(level===3?size:side)(k)));
 }
-function start(lv){
- level=lv||level;NOUNS=[LA,LB,L2,L3][level-1];total=[9,12,11,11][level-1];
+function start(u){
+ unit=u||unit;level=(unit-1)%4+1;total=10;
+ const words=UNITS[unit-1][1].map(w=>w[0]);NOUNS=words;
  $("field").style.background=BG[level];
- const all=level===2?mix(NOUNS.slice(0,6)).concat("house","tree"):mix(NOUNS);
+ const ask=(n,set)=>()=>{const plain=unit===2||unit===4,v=verb();return{text:`${v}${plain?" ":" the "}${n}!`,words:[n],items:mix([{n,ok:1},...mix(set.filter(x=>x!==n)).slice(0,3).map(x=>({n:x}))])}};
  queue=[];
- for(let k=0;k<NOUNS.length;k+=4){const set=all.slice(k,k+4);
-  set.forEach(n=>queue.push(card(n,n)));
-  mix(set).forEach(n=>queue.push(()=>noun(n,set)));}
- mix(NOUNS).slice(0,6).forEach(n=>queue.push(()=>noun(n)));
- if(level>2)extra();
- else if(level===1)queue.push(...Object.keys(COL).map(c=>card(c,"ball",null,c)),...[0,1,2,3].map(k=>()=>color(k)));
- else queue.push(card("on","ball","на"),card("under","ball","под"),()=>place("on"),()=>place("under"),place,
-  dont,dont,dont);
+ const all=mix(words);
+ for(let k=0;k<10;k+=5){const set=all.slice(k,k+5);set.forEach(n=>queue.push(card(n,n,INFO[n][1])));mix(set).forEach(n=>queue.push(ask(n,set)))}
+ mix(words).slice(0,5).forEach(n=>queue.push(ask(n,words)));
  i=0;wrong=[];learned=new Set();mistakes=0;$("over").hidden=true;next();
 }
 function build(){
@@ -339,10 +350,31 @@ function hit(b,it,x,y){
 function end(){
  $("things").innerHTML="";$("cmd").textContent="";$("words").textContent="Слова "+learned.size+"/"+total;
  $("scene").innerHTML=world(0,0);$("msg").textContent="Цвета вернулись! Слов: "+learned.size+". Промахов: "+mistakes+".";
- $("go").hidden=true;$("levels").hidden=false;$("over").hidden=false;
+ $("go").hidden=true;$("levels").hidden=false;$("scene").hidden=true;try{localStorage.setItem("wh-done",JSON.stringify([...new Set([...done(),unit])]))}catch(e){}menu();$("over").hidden=false;
 }
 $("go").onclick=()=>{page++;show()};
-$("levels").onclick=e=>{const l=+e.target.dataset?.l;if(l){play();start(l)}};
+const done=()=>{try{return JSON.parse(localStorage.getItem("wh-done"))||[]}catch(e){return[]}};
+function menu(){
+ const d=done();
+ $("levels").innerHTML=UNITS.map((u,k)=>`<button class="ui" data-l="${k+1}">${d.includes(k+1)?"★ ":""}${k+1}. ${u[0]}</button>`).join("")+`<button class="ui" data-t="0">Тест 1–50</button><button class="ui" data-t="1">Тест 51–100</button><button class="ui" data-w="1">Мой словарь</button>`;
+}
+$("levels").onclick=e=>{const a=e.target.dataset||{};if(a.l){play();start(+a.l)}if(a.t)quiz(+a.t);if(a.w)dictionary()};
+const say=t=>{cur={text:t};speak()};
+function panel(html){const p=$("panel");p.innerHTML=html+'<button class="ui" data-x="1">Закрыть</button>';p.hidden=false}
+function dictionary(){
+ const d=done();
+ panel("<h2>Мой словарь</h2>"+(UNITS.map((u,k)=>d.includes(k+1)?`<h3>${u[0]}</h3>`+u[1].map(w=>`<button class="ui" data-s="${w[0]}">${w[0]} — ${w[1]}</button>`).join(""):"").join("")||"<p>Пройди уровень, и его слова появятся здесь.</p>"));
+}
+let test;
+function quiz(half){test={list:mix(UNITS.slice(half*5,half*5+5).flatMap(u=>u[1])).slice(0,20),pool:UNITS.slice(half*5,half*5+5).flatMap(u=>u[1]),k:0,ok:0,miss:[]};ask()}
+function ask(){
+ const {list,pool,k,ok,miss}=test;
+ if(k>=list.length)return panel(`<h2>${ok} из ${list.length}</h2><p>${ok>=16?"Отлично, идём дальше!":"Повтори эти слова и попробуй ещё раз."}</p>`+miss.map(w=>`<button class="ui" data-s="${w[0]}">${w[0]} — ${w[1]}</button>`).join(""));
+ const w=list[k],f=k%2,t=f?0:1;
+ panel(`<p>${k+1} из ${list.length}</p><h2>${w[f?1:0]}</h2>`+mix([w,...mix(pool.filter(x=>x!==w)).slice(0,3)]).map(o=>`<button class="ui" data-a="${o===w?1:0}">${o[t]}</button>`).join(""));
+ if(!f)say(w[0]);
+}
+$("panel").onclick=e=>{const a=e.target.dataset||{};if(a.x){$("panel").hidden=true;cur=null;menu()}if(a.s)say(a.s);if(a.a){+a.a?test.ok++:test.miss.push(test.list[test.k]);if(!+a.a)boing();else pop();test.k++;ask()}};
 show();
 voices();
 $("voice").onclick=()=>{pick++;const l=voices();$("voice").textContent=l.length?"Голос "+(pick%l.length+1)+" из "+l.length:"Нет голосов";if(cur)speak()};
