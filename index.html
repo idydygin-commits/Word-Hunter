@@ -59,6 +59,22 @@ button:focus-visible{outline:3px solid var(--gold)}
 #levels{margin-top:0}
 #levels .ui{padding:8px 4px}
 #over[hidden]{display:none}
+#panel .x{position:absolute;top:8px;right:10px;font-size:20px;background:none;border:0;color:var(--paper);padding:8px}
+#hud span,#say,#hide,#music{white-space:nowrap}
+#say,#hide,#music{flex-direction:row!important;justify-content:center;gap:4px}
+#say::before,#hide::before,#music::before{font-size:16px}
+.tile{box-shadow:0 4px 0 #0007!important}
+.t svg:not(.bandit){transition:transform .5s}
+.t.free svg:not(.bandit){transform:translateY(-22px) scale(1.15)}
+.t.bubble{width:24%;padding:3%}
+.bubble::before{content:"";position:absolute;inset:-6%;border-radius:50%;border:3px solid #9ee8ff;background:radial-gradient(circle at 30% 25%,#fff9 0 8%,transparent 20%);z-index:1;transition:.35s}
+.bubble.free::before{transform:scale(1.7);opacity:0}
+.t.van{width:23%;padding:4% 3%;background:#6b7280;border:3px solid #14122b;border-radius:14px 14px 6px 6px;transition:background .3s,border-color .3s}
+.van::before,.van::after{content:"";position:absolute;bottom:-9px;left:6px;width:14px;height:12px;background:#14122b;border-radius:3px}
+.van::after{left:auto;right:6px}
+.t.van.free,.t.block.free{background:transparent;border-color:transparent;box-shadow:none}
+.van.free::before{transform:translate(-30px,20px) rotate(-90deg);transition:.5s}
+.van.free::after{transform:translate(30px,20px) rotate(90deg);transition:.5s}
 .tile{display:flex;align-items:center;gap:8px;text-align:left;background:var(--c)!important}
 .tile *{pointer-events:none}
 .tile i{font-style:normal;font-size:26px}
@@ -109,7 +125,7 @@ main{display:flex;flex-direction:column;height:100%}
 #over button{flex:none}
 @media (prefers-reduced-motion:reduce){.sway,.road{animation:none!important}.t svg{animation:none}.fly,.jit,#card{animation:none!important}.miss{animation:none}}
 </style></head><body><main>
-<div id="hud"><button id="home">☰ Меню</button><span id="step"></span><span id="words"></span></div>
+<div id="hud"><button id="home" aria-label="Меню">☰</button><span id="step"></span><span id="words"></span></div>
 <div id="cmd" aria-live="polite"></div>
 <div id="field"><div id="things"></div><div id="ride"></div><div id="hero"><svg viewBox="0 0 80 100" stroke="#14122b" stroke-width="3" stroke-linejoin="round"><path d="M24 74L18 96H34L40 80L46 96H62L56 74Z" fill="#6b3fc0"/><path d="M16 89H35V99H10Q9 91 16 89ZM45 89H64Q71 91 70 99H45Z" fill="#8a4b1f"/><path d="M22 48H58V78H22Z" fill="#ffd23f"/><path d="M22 52L8 66M58 52L70 34" fill="none" stroke-width="8" stroke="#f2b48c"/><path d="M66 44L75 8" fill="none" stroke="#8a4b1f" stroke-width="6"/><path d="M62 2L80 7L77 19L59 14Z" fill="#aab3c2"/><circle cx="70" cy="34" r="5" fill="#f2b48c"/><circle cx="40" cy="32" r="20" fill="#f2b48c"/><path d="M16 28Q16 3 40 3T64 28Z" fill="#e23b3b"/><path d="M36 4H44V27H36Z" fill="#fff8e7"/><path d="M10 27H70V33H10Z" fill="#b82c2c"/><circle cx="34" cy="36" r="3" fill="#14122b"/><circle cx="48" cy="36" r="3" fill="#14122b"/><path d="M34 44Q41 50 48 44" fill="none"/></svg></div>
 <svg id="gun" viewBox="0 0 140 90" stroke="#14122b" stroke-width="2.5" stroke-linejoin="round" aria-hidden="true">
@@ -122,7 +138,7 @@ main{display:flex;flex-direction:column;height:100%}
 <rect x="47" y="19" width="31" height="26" rx="7" fill="url(#st)"/><path d="M50 27H75M50 37H75" stroke-width="4" stroke="#4b5468" stroke-linecap="round"/>
 <circle cx="26" cy="68" r="4" fill="#ffd23f"/></svg>
 <div id="over"><div id="logo"><svg viewBox="0 0 300 120" role="img" aria-label="Word Hunter" font-family="Nunito,system-ui,sans-serif" font-weight="800" text-anchor="middle"><g font-size="72" stroke="#e23b3b" stroke-width="8" paint-order="stroke"><text x="80" y="74" fill="#ffd23f">W</text><text x="222" y="74" fill="#ffd23f">H</text></g><g class="aim" fill="none" stroke="#fff8e7" stroke-width="5" stroke-linecap="round"><circle cx="150" cy="48" r="24"/><path d="M150 14V34M150 62V82M116 48H136M164 48H184"/><circle cx="150" cy="48" r="5" fill="#e23b3b" stroke="none"/></g><text x="150" y="112" font-size="26" letter-spacing="5" fill="#fff8e7">WORD HUNTER</text></svg></div><div id="scene"></div><p id="msg" style="margin:0"></p><button class="ui" id="go">Дальше</button><div class="row" id="levels" hidden></div></div></div>
-<div class="row"><button class="ui" id="say">Повторить</button><button class="ui" id="hide">Скрыть текст</button><button class="ui" id="voice">Другой голос</button><button class="ui" id="music">Музыка: вкл</button></div>
+<div class="row"><button class="ui" id="say">Повторить</button><button class="ui" id="hide">Текст: вкл</button><button class="ui" id="voice">Другой голос</button><button class="ui" id="music">Музыка: вкл</button></div>
 </main><div id="panel" hidden></div>
 <script>
 const e=(x,y)=>`<circle cx="${x}" cy="${y}" r="4" fill="#14122b" stroke="none"/>`;
@@ -230,11 +246,15 @@ function dont(){
 const GLITCH=`<svg viewBox="0 0 200 150"  role="img" aria-label="Глюк убегает с украденными красками" stroke="#fff8e7" stroke-width="3" stroke-linejoin="round"><path d="M45 130L38 92L20 80L42 70L36 34L66 50L80 14L100 46L128 24L126 60L152 66L132 86L140 130L118 116L102 136L84 116L66 138Z" fill="#8b4fe0"/><circle cx="70" cy="76" r="14" fill="#fff8e7"/><circle cx="107" cy="72" r="10" fill="#fff8e7"/><circle cx="73" cy="79" r="6" fill="#14122b" stroke="none"/><circle cx="105" cy="74" r="4" fill="#14122b" stroke="none"/><path d="M62 98Q90 122 118 94L106 100L98 94L90 104L80 96L72 102Z" fill="#14122b"/><path d="M140 96Q128 140 164 140T180 98L170 88H150Z" fill="#c98d52"/><circle cx="150" cy="82" r="9" fill="#e23b3b"/><circle cx="165" cy="76" r="9" fill="#3566e8"/><circle cx="175" cy="88" r="9" fill="#3fae4a"/><circle cx="161" cy="91" r="9" fill="#ffd23f"/></svg>`;
 let page=0,dir=1;
 function world(){
- const cage=(x,y,w,k)=>`<g transform="translate(${x} ${y}) scale(${k})"><rect x="-34" y="0" width="68" height="62" rx="8" fill="#fff1d6"/><text y="39" text-anchor="middle" font-size="22" font-weight="800" fill="#14122b" stroke="none">${w}</text><path d="M-27 0V62M27 0V62M0 0V17M0 47V62M-34 0H34M-34 62H34" fill="none" stroke="#3b3f4a" stroke-width="5"/><rect x="-9" y="56" width="18" height="14" rx="3" fill="#ffc400"/></g>`;
- const boss=`<g transform="translate(150 78)"><path d="M-30 62L-22 20H22L30 62Z" fill="#3b2a5a"/><circle cy="10" r="20" fill="#f2b48c"/><path d="M-20 12H20V22L0 34L-20 22Z" fill="#c0392b"/><circle cx="-8" cy="6" r="3" fill="#14122b"/><circle cx="8" cy="6" r="3" fill="#14122b"/><path d="M-36 -3Q0 10 36 -3Q30 -11 17 -9Q16 -32 0 -24Q-16 -32 -17 -9Q-30 -11 -36 -3Z" fill="#4a2a16"/></g>`;
- return `<svg viewBox="0 0 300 220" stroke="#14122b" stroke-width="3" stroke-linejoin="round" font-family="Nunito,system-ui,sans-serif"><defs><linearGradient id="west" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5b2a72"/><stop offset=".7" stop-color="#ff9a4a"/></linearGradient></defs><path d="M0 0H300V220H0Z" fill="url(#west)" stroke="none"/><circle cx="150" cy="135" r="46" fill="#ffd23f" stroke="none"/><path d="M0 170V120H22L30 98H68L76 125L95 170ZM215 170L232 112H270L278 130H300V170Z" fill="#8c3b3b"/><path d="M0 168H300V220H0Z" fill="#e0a050"/><path d="M270 205V150M270 180H254V162M270 172H286V156" fill="none" stroke="#2f7d3a" stroke-width="11" stroke-linecap="round"/><rect x="82" y="10" width="136" height="42" rx="4" fill="#f3d9a0"/><text x="150" y="40" text-anchor="middle" font-size="28" font-weight="800" fill="#7a1f1f" stroke="none">HELP!</text>${boss}${cage(62,120,"CAT",1)}${cage(238,125,"SUN",.95)}</svg>`;
+ const cell=(x,y,bg,art,w)=>`<svg x="${x}" y="${y}" width="147" height="107" viewBox="0 0 147 107"><rect width="147" height="107" rx="10" fill="${bg}" stroke="none"/>${art}<text x="73" y="62" text-anchor="middle" font-size="22" font-weight="800" fill="#14122b" stroke="none">${w}</text></svg>`;
+ return `<svg viewBox="0 0 300 220" stroke="#14122b" stroke-width="3" stroke-linejoin="round" font-family="Nunito,system-ui,sans-serif">`
+ +cell(0,0,"#a8663a",`<rect x="40" y="32" width="66" height="54" fill="#fff1d6"/><path d="M46 32V86M100 32V86" stroke="#3b3f4a" stroke-width="5"/><rect x="64" y="78" width="18" height="15" fill="#ffc400"/><path d="M45 24Q73 34 101 24Q92 18 86 20Q86 2 73 8Q60 2 60 20Q54 18 45 24Z" fill="#4a2a16"/>`,"CAT")
+ +cell(153,0,"#1d1650",`<circle cx="73" cy="55" r="36" fill="#bff0ff"/><ellipse cx="114" cy="22" rx="24" ry="9" fill="#b58cff"/><circle cx="114" cy="15" r="8" fill="#7dffea"/>`,"SUN")
+ +cell(0,113,"#55596b",`<rect x="34" y="28" width="78" height="60" rx="12" fill="#d7dbe4"/><path d="M73 28V88" fill="none"/><path d="M44 88v10h16V88M86 88v10h16V88" fill="#14122b"/>`,"BUS")
+ +cell(153,113,"#5c94fc",`<rect x="39" y="30" width="68" height="54" rx="8" fill="#e8a33a"/><path d="M0 96H147V107H0Z" fill="#c84c0c"/>`,"EGG")
+ +`</svg>`;
 }
-const STORY=[[0,0,"Бандиты захватили слова! Слушай команду на английском, найди нужное слово и освободи его. Каждое спасённое слово остаётся с тобой."],0,[0,0,""]];
+const STORY=[[0,0,"Слова украдены! Бандиты, пираты и угонщики прячут их по всему миру. Слушай команду на английском, догони воров и верни всё до одного."],0,[0,0,""]];
 function show(){
  const [g,v,t]=STORY[page];$("scene").innerHTML=world(g,v);$("msg").textContent=t;$("go").textContent="Начать охоту";$("go").hidden=page>1;$("levels").hidden=page<2;$("scene").hidden=page>1;if(page>1){menu();$("msg").textContent="Выбери уровень"}
 }
@@ -274,8 +294,8 @@ function start(u){
 function build(){
  if(i>=queue.length)return end();
  cur=queue[i]();lock=false;
- $("step").textContent=(cur.card?"Новое слово ":cur.boss?"Босс ":"Приказ ")+(i+1)+"/"+queue.length;
- $("words").textContent="Слова "+learned.size+"/"+total;
+ $("step").textContent=(cur.card?"🆕 ":cur.boss?"👑 ":"🎯 ")+(i+1)+"/"+queue.length;
+ $("words").textContent=learned.size+"/"+total+" слов";
  $("cmd").textContent=hidden?"Слушай!":cur.text;
  const box=$("things");box.innerHTML="";
  if(cur.card){
@@ -337,8 +357,9 @@ function next(){
  r.innerHTML=level===3?CAR:SHIP;r.style.left="50%";
  build();
  if(!cur||cur.card||i>=queue.length)return;
- if(level===2&&!cur.fixed){box.className="sway"}
+ if(level===2&&!cur.fixed){box.className="sway";[...box.children||[]].forEach(b=>b.className="t bubble")}
  if(level===1){const list=[...box.children||[]];list.forEach((b,k)=>{b.className="t poster";b.style.left=(k%2?73:27)+"%";b.style.top=(k<2?32:79)+"%";b.insertAdjacentHTML("afterbegin",BANDIT);b.insertAdjacentHTML("beforeend",'<i class="bars"></i><i class="lock"></i>')})}
+ if(level===3)[...box.children||[]].forEach(b=>b.className="t van");
  if(level===3)race([...box.children||[]]);
  if(level===4){$("hero").style.display="block";const list=[...box.children||[]];list.forEach((b,k)=>{b.className="t block";b.style.left=(k+.5)/list.length*100+"%";b.style.top="48%"})}
 }
@@ -400,11 +421,11 @@ function shoot(b,it){
 }
 function hit(b,it,x,y){
  if(it.ok){pop();cur.words.forEach(w=>learned.add(w));
-  b.classList.add(level===1?"free":"boom");
+  b.classList.add("free");
   if(level===1)b.querySelector(".hat")?.animate?.([{transform:"none"},{transform:"translate(45px,-40px) rotate(200deg)"}],{duration:700,fill:"forwards"});
   dot(x,y,70,"#fff8e7",0,0,220);
   for(let k=0;k<18;k++){const t=k/18*6.283,r=45+Math.random()*50;dot(x,y,6+Math.random()*12,["#ffd23f","#f08a24","#e23b3b"][k%3],Math.cos(t)*r,Math.sin(t)*r,550)}
-  dot(x,y,0,"",0,-40,900,it.n);
+  dot(x,y,0,"",$("field").clientWidth*.82-x,14-y,900,it.n);
   i++;setTimeout(next,1000);
  }else{
   lock=false;mistakes++;boing();b.classList.remove("miss");void b.offsetWidth;b.classList.add("miss");
@@ -413,7 +434,7 @@ function hit(b,it,x,y){
  }
 }
 function end(){
- $("things").innerHTML="";$("cmd").textContent="";$("words").textContent="Слова "+learned.size+"/"+total;
+ $("things").innerHTML="";$("cmd").textContent="";$("words").textContent=learned.size+"/"+total+" слов";
  $("scene").innerHTML=world(0,0);$("msg").textContent="Цвета вернулись! Слов: "+learned.size+". Промахов: "+mistakes+".";
  $("go").hidden=true;$("levels").hidden=false;$("scene").hidden=true;try{localStorage.setItem("wh-done",JSON.stringify([...new Set([...done(),unit])]))}catch(e){}menu();$("over").hidden=false;
 }
@@ -421,11 +442,11 @@ $("go").onclick=()=>{page=2;show()};
 const done=()=>{try{return JSON.parse(localStorage.getItem("wh-done"))||[]}catch(e){return[]}};
 function menu(){
  const d=done();
- $("levels").innerHTML=UNITS.map((u,k)=>`<button class="ui tile" data-l="${k+1}" style="--c:${["#ffd1a1","#c9b6ff","#ffb3b3","#a8e0ff","#ffe08a","#b9eda5","#f7c59f","#a6ead8","#d5dcf0","#ffc2e2"][k]}"><i>${["🐶","🎨","🍎","🔢","🦁","🥕","🍞","🥤","🍽️","🏠"][k]}</i><span>${u[0]}<small>уровень ${k+1}${d.includes(k+1)?" ★":""}</small></span></button>`).join("")+`<button class="ui" data-t="0">🏆 Тест 1–50</button><button class="ui" data-t="1">🏆 Тест 51–100</button><button class="ui" data-w="1">📖 Словарь</button>`;
+ $("levels").innerHTML=`<div style="flex-basis:100%">Освобождено ${d.length*10} из 100 слов</div>`+UNITS.map((u,k)=>`<button class="ui tile" data-l="${k+1}" style="--c:${["#ffd1a1","#c9b6ff","#ffb3b3","#a8e0ff","#ffe08a","#b9eda5","#f7c59f","#a6ead8","#d5dcf0","#ffc2e2"][k]}"><i>${["🐶","🎨","🍎","🔢","🦁","🥕","🍞","🥤","🍽️","🏠"][k]}</i><span>${u[0]}<small>${["🤠","🚀","🏎️","🔨"][k%4]} уровень ${k+1}${d.includes(k+1)?" ★":""}</small></span></button>`).join("")+`<button class="ui" data-t="0">🏆 Тест 1–50</button><button class="ui" data-t="1">🏆 Тест 51–100</button><button class="ui" data-w="1">📖 Словарь</button>`;
 }
 $("levels").onclick=e=>{const a=e.target.dataset||{};if(a.l){play();start(+a.l)}if(a.t)quiz(+a.t);if(a.w)dictionary()};
 const say=t=>{cur={text:t};speak()};
-function panel(html){const p=$("panel");p.innerHTML=html+'<button class="ui" data-x="1">Закрыть</button>';p.hidden=false}
+function panel(html){const p=$("panel");p.innerHTML='<button class="x" data-x="1" aria-label="Закрыть">✕</button>'+html;p.hidden=false}
 function dictionary(){
  const d=done();
  panel("<h2>Мой словарь</h2>"+(UNITS.map((u,k)=>d.includes(k+1)?`<h3>${u[0]}</h3>`+u[1].map(w=>`<button class="ui" data-s="${w[0]}">${w[0]} — ${w[1]}</button>`).join(""):"").join("")||"<p>Пройди уровень, и его слова появятся здесь.</p>"));
@@ -436,7 +457,7 @@ function ask(){
  const {list,pool,k,ok,miss}=test;
  if(k>=list.length)return panel(`<h2>${ok} из ${list.length}</h2><p>${ok>=16?"Отлично, идём дальше!":"Повтори эти слова и попробуй ещё раз."}</p>`+miss.map(w=>`<button class="ui" data-s="${w[0]}">${w[0]} — ${w[1]}</button>`).join(""));
  const w=list[k],f=k%2,t=f?0:1;
- panel(`<p>${k+1} из ${list.length}</p><h2>${w[f?1:0]}</h2>`+mix([w,...mix(pool.filter(x=>x!==w)).slice(0,3)]).map(o=>`<button class="ui" data-a="${o===w?1:0}">${o[t]}</button>`).join(""));
+ panel(`<p>${k+1} из ${list.length}</p><h2>${w[f?1:0]}</h2>`+mix([w,...mix(UNITS.find(u=>u[1].includes(w))[1].filter(x=>x!==w)).slice(0,3)]).map(o=>`<button class="ui" data-a="${o===w?1:0}">${o[t]}</button>`).join(""));
  if(!f)say(w[0]);
 }
 $("panel").onclick=e=>{const a=e.target.dataset||{};if(a.x){$("panel").hidden=true;cur=null;menu()}if(a.s)say(a.s);if(a.a&&!test.busy){test.busy=true;const right=+a.a;right?test.ok++:test.miss.push(test.list[test.k]);right?pop():boing();say(test.list[test.k][0]);e.target.classList.add(right?"good":"bad");e.target.textContent=(right?"✓ ":"✗ ")+e.target.textContent;if(!right){const g=$("panel").querySelector('[data-a="1"]');g.classList.add("good");g.textContent="✓ "+g.textContent}setTimeout(()=>{test.busy=false;test.k++;ask()},right?1500:2300)}};
@@ -445,7 +466,7 @@ voices();
 $("voice").onclick=()=>{pick++;const l=voices();$("voice").textContent=l.length?"Голос "+(pick%l.length+1)+" из "+l.length:"Нет голосов";if(cur)speak()};
 $("home").onclick=exit;
 $("say").onclick=()=>cur&&speak();
-$("hide").onclick=e=>{hidden=!hidden;e.target.textContent=hidden?"Показать текст":"Скрыть текст";if(cur&&i<queue?.length)$("cmd").textContent=cur.card?"Запомни":hidden?"Слушай!":cur.text};
+$("hide").onclick=e=>{hidden=!hidden;e.target.textContent=hidden?"Текст: выкл":"Текст: вкл";if(cur&&i<queue?.length)$("cmd").textContent=cur.card?"Запомни":hidden?"Слушай!":cur.text};
 let talk=false,music=true,beat=0,timer;
 const TUNE={1:[60,64,67,72,67,64,62,65,69,65,67,71,74,71,67,0],2:[72,0,79,72,84,0,79,0,70,0,77,70,82,79,77,74],3:[65,69,72,69,67,70,74,70,64,67,72,67,65,0,77,0],4:[57,0,64,0,69,67,64,0,55,0,62,0,67,64,62,0]};
 function note(m,type,vol,len){
