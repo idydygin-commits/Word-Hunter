@@ -47,7 +47,8 @@ button:focus-visible{outline:3px solid var(--gold)}
 @keyframes sway{from{transform:translate(-4%,-2%)}to{transform:translate(4%,7%)}}
 .road{animation:road .35s linear infinite}
 @keyframes road{to{background-position:25% 50px,50% 50px,75% 50px,0 0}}
-#tank{position:absolute;left:calc(50% - 32px);bottom:6px;width:64px;height:64px;display:none;transition:rotate .1s;pointer-events:none}
+#hero{position:absolute;left:50%;bottom:12%;width:56px;translate:-50% 0;transition:left .18s,transform .18s ease-out;display:none;pointer-events:none}
+.t.block{width:22%;padding:5px;background:#e8a33a;border:3px solid #14122b;border-radius:10px;box-shadow:inset 0 0 0 3px #ffd98a}
 #over{z-index:3;position:absolute;inset:0;background:var(--ink);display:flex;flex-direction:column;justify-content:center;gap:8px;padding:8px;overflow:auto;text-align:center}
 #levels{margin-top:0}
 #levels .ui{padding:8px 4px}
@@ -57,7 +58,7 @@ button:focus-visible{outline:3px solid var(--gold)}
 </style></head><body><main>
 <div id="hud"><span id="step"></span><span id="words"></span></div>
 <div id="cmd" aria-live="polite"></div>
-<div id="field"><div id="things"></div><div id="ride"></div><div id="tank"></div>
+<div id="field"><div id="things"></div><div id="ride"></div><div id="hero"><svg viewBox="0 0 80 100" stroke="#14122b" stroke-width="3" stroke-linejoin="round"><path d="M24 74L18 96H34L40 80L46 96H62L56 74Z" fill="#6b3fc0"/><path d="M22 48H58V78H22Z" fill="#ffd23f"/><path d="M22 52L8 66M58 52L70 34" fill="none" stroke-width="8" stroke="#f2b48c"/><circle cx="40" cy="32" r="20" fill="#f2b48c"/><path d="M18 28Q20 4 42 6Q62 8 62 24H74V30H18Z" fill="#2f9e44"/><circle cx="34" cy="36" r="3" fill="#14122b"/><circle cx="48" cy="36" r="3" fill="#14122b"/><path d="M34 44Q41 50 48 44" fill="none"/></svg></div>
 <svg id="gun" viewBox="0 0 140 90" stroke="#14122b" stroke-width="2.5" stroke-linejoin="round" aria-hidden="true">
 <defs><linearGradient id="st" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f7fb"/><stop offset=".45" stop-color="#9aa6b8"/><stop offset="1" stop-color="#4b5468"/></linearGradient><linearGradient id="wd" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c47a3d"/><stop offset="1" stop-color="#5e2f12"/></linearGradient></defs>
 <path d="M38 40Q22 46 16 66L8 82Q18 92 34 87L44 62L56 52Z" fill="url(#wd)"/>
@@ -118,7 +119,7 @@ add("bed","#3566e8",`<path d="M10 22V88M90 52V88" fill="none" stroke-width="8"/>
 add("lamp","#ffb000",`<path d="M46 48H54V84H46Z" fill="#aab3c2"/><path d="M28 84H72V92H28Z" fill="#aab3c2"/><path d="M32 12H68L82 50H18Z" fill="X"/>`);
 add("candle","#fff1d6",`<path d="M38 40H62V88H38Z" fill="X"/><path d="M50 8Q66 28 50 36Q34 28 50 8Z" fill="#ff9d1c"/><path d="M24 88H76V94H24Z" fill="#ffd23f"/>`);
 add("tent","#2f9e44",`<path d="M50 14L94 86H6Z" fill="X"/><path d="M50 40L68 86H32Z" fill="#14122b"/>`);
-const BG={1:"linear-gradient(#8fd3ff 62%,#3fae4a 62%)",2:"radial-gradient(#fff 1.5px,transparent 2px) 0 0/43px 61px,linear-gradient(#05041a,#1d1650)",3:"linear-gradient(#fff 50%,transparent 0) 25% 0/6px 50px repeat-y,linear-gradient(#fff 50%,transparent 0) 50% 0/6px 50px repeat-y,linear-gradient(#fff 50%,transparent 0) 75% 0/6px 50px repeat-y,#55596b",4:"url('data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%2724%27%20height%3D%2724%27%3E%3Cpath%20fill%3D%27%236b2a12%27%20d%3D%27M0%200h24v24H0z%27%2F%3E%3Cpath%20fill%3D%27%23d0602a%27%20d%3D%27M0%201h10v10H0zM13%201h11v10H13zM1%2013h20v10H1z%27%2F%3E%3C%2Fsvg%3E') left top/24px 24px repeat-y,url('data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%2724%27%20height%3D%2724%27%3E%3Cpath%20fill%3D%27%236b2a12%27%20d%3D%27M0%200h24v24H0z%27%2F%3E%3Cpath%20fill%3D%27%23d0602a%27%20d%3D%27M0%201h10v10H0zM13%201h11v10H13zM1%2013h20v10H1z%27%2F%3E%3C%2Fsvg%3E') right top/24px 24px repeat-y,url('data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%2724%27%20height%3D%2724%27%3E%3Cpath%20fill%3D%27%236b2a12%27%20d%3D%27M0%200h24v24H0z%27%2F%3E%3Cpath%20fill%3D%27%23d0602a%27%20d%3D%27M0%201h10v10H0zM13%201h11v10H13zM1%2013h20v10H1z%27%2F%3E%3C%2Fsvg%3E') left top/24px 24px repeat-x,#0b0b0b"};
+const BG={1:"linear-gradient(#8fd3ff 62%,#3fae4a 62%)",2:"radial-gradient(#fff 1.5px,transparent 2px) 0 0/43px 61px,linear-gradient(#05041a,#1d1650)",3:"linear-gradient(#fff 50%,transparent 0) 25% 0/6px 50px repeat-y,linear-gradient(#fff 50%,transparent 0) 50% 0/6px 50px repeat-y,linear-gradient(#fff 50%,transparent 0) 75% 0/6px 50px repeat-y,#55596b",4:"linear-gradient(transparent 88%,#14122b 88% 89%,transparent 89%),linear-gradient(transparent 89%,#c2602a 89%),radial-gradient(#fff 1.5px,transparent 2px) 0 0/47px 53px,linear-gradient(#17134a,#3f62b5)"};
 const SPOTS=[[20,22],[50,18],[80,24],[20,52],[52,48],[80,55],[25,82],[55,80],[82,83]];
 let queue,i,wrong,learned,mistakes,cur,lock,hidden=false;
 
@@ -138,7 +139,8 @@ function speak(){
  try{const u=new SpeechSynthesisUtterance(cur.text),list=voices(),v=list[pick%list.length];u.lang="en-GB";if(v){u.voice=v;u.lang=v.lang}u.rate=.9;u.onstart=()=>talk=true;u.onend=u.onerror=()=>talk=false;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}
 }
 function others(n,k){return mix(NOUNS.filter(x=>x!==n&&x!=="house"&&x!=="tree")).slice(0,k)}
-function noun(n,set){return{text:"Shoot the "+n+"!",words:["shoot",n],items:mix([{n,ok:1},...(set?set.filter(x=>x!==n):others(n,3)).map(x=>({n:x}))])}}
+const verb=()=>level===3?"Get":level===4?"Jump to":"Shoot";
+function noun(n,set){return{text:verb()+" the "+n+"!",words:[verb().split(" ")[0].toLowerCase(),n],items:mix([{n,ok:1},...(set?set.filter(x=>x!==n):others(n,3)).map(x=>({n:x}))])}}
 const card=(text,n,ru,c)=>()=>({card:1,text,n,ru,c});
 function color(k){
  const n=rnd(LA),a=Object.keys(COL)[k%4],b=rnd(Object.keys(COL).filter(x=>x!==a));
@@ -160,7 +162,7 @@ function world(grey,villain){
  const at=(n,x,y,w)=>`<svg x="${x}" y="${y}" width="${w}" height="${w}" viewBox="0 0 100 100" stroke="#14122b" stroke-width="3" stroke-linejoin="round">${S[n].replace(/"X"/g,'"'+C[n]+'"')}</svg>`;
  return `<svg viewBox="0 0 300 200"><g style="filter:grayscale(${grey})"><path d="M0 0H300V200H0Z" fill="#8fd3ff"/><path d="M0 150Q80 120 160 145T300 135V200H0Z" fill="#3fae4a"/>${at("sun",225,8,60)+at("house",20,75,95)+at("tree",195,70,100)+at("cat",125,130,55)}</g>${villain?`<g class="fly"><g class="jit">${GLITCH.replace("<svg","<svg x='60' y='5' width='180' height='135'")}</g></g>`:""}</svg>`;
 }
-const STORY=[[0,0,"Жил-был яркий мир, и у каждой вещи было своё слово."],[.6,1,"Но явился Глюк и утащил краски и слова!"],[1,0,"Мир стал серым. Слушай команды: стреляй, летай и гоняй, чтобы вернуть краски!"]];
+const STORY=[[0,0,"Жил-был яркий мир, и у каждой вещи было своё слово."],[.6,1,"Но явился Глюк и утащил краски и слова!"],[1,0,"Мир стал серым. Слушай команды: стреляй, гоняй и прыгай, чтобы вернуть краски!"]];
 function show(){
  const [g,v,t]=STORY[page];$("scene").innerHTML=world(g,v);$("msg").textContent=t;$("go").textContent="Дальше";$("go").hidden=page>1;$("levels").hidden=page<2;
 }
@@ -175,11 +177,11 @@ $("field").onpointerdown=e=>{x0=e.clientX;const f=$("field").getBoundingClientRe
 $("field").onpointerup=e=>{if(x0!==null&&Math.abs(e.clientX-x0)>40)turn(e.clientX<x0?1:-1);x0=null};
 function size(k){
  const n=rnd(NOUNS),p=["big","small"][k%2];
- return{text:`Shoot the ${p} ${n}!`,words:[p,n],fixed:mix([22,74]).map((x,j)=>({n,x,y:30+j*35,size:j?"12%":"32%",ok:(p==="big")===!j}))};
+ return{text:`${verb()} the ${p} ${n}!`,words:["get",p,n],fixed:mix([22,74]).map((x,j)=>({n,x,y:30+j*35,size:j?"12%":"32%",ok:(p==="big")===!j}))};
 }
 function side(k){
  const n=rnd(NOUNS),p=["left","right"][k%2];
- return{text:`Shoot the ${n} on the ${p}!`,words:[p,n],fixed:[22,78].map(x=>({n,x,y:50,ok:(p==="left")===(x<50)}))};
+ return{text:`${verb()} the ${n} on the ${p}!`,words:["jump",p,n],fixed:[22,78].map(x=>({n,x,y:50,ok:(p==="left")===(x<50)}))};
 }
 function extra(){
  const two=level===3?[["big","ball","большой","32%"],["small","ball","маленький","14%"]]:[["left",null,"← слева"],["right",null,"справа →"]];
@@ -199,6 +201,8 @@ function start(lv){
  else if(level===1)queue.push(...Object.keys(COL).map(c=>card(c,"ball",null,c)),...[0,1,2,3].map(k=>()=>color(k)));
  else queue.push(card("on","ball","на"),card("under","ball","под"),()=>place("on"),()=>place("under"),place,
   card("don't",null,"не (запрет)"),dont,dont,dont);
+ if(level===3)queue.unshift(card("get",null,"возьми, достань"));
+ if(level===4)queue.unshift(card("jump",null,"прыгай"));
  i=0;wrong=[];learned=new Set();mistakes=0;$("over").hidden=true;next();
 }
 function build(){
@@ -254,9 +258,8 @@ function dot(x,y,size,color,dx,dy,ms,text){
 const SHIP=`<svg viewBox="0 0 100 100" stroke="#14122b" stroke-width="3" stroke-linejoin="round"><path d="M50 4L66 46L94 72V88L64 76H36L6 88V72L34 46Z" fill="#d7e3f4"/><path d="M50 26L59 52H41Z" fill="#38b6c9"/><path d="M38 78L44 98L50 84L56 98L62 78Z" fill="#ff9d1c"/></svg>`;
 const CAR=`<svg viewBox="0 0 100 130" stroke="#14122b" stroke-width="3" stroke-linejoin="round"><path d="M8 24H24V52H8ZM76 24H92V52H76ZM8 86H24V116H8ZM76 86H92V116H76Z" fill="#222"/><path d="M34 6H66L78 40V118H22V40Z" fill="#e23b3b"/><path d="M32 52H68L62 74H38Z" fill="#8fd3ff"/><path d="M44 8H56V48H44Z" fill="#fff8e7"/><path d="M18 112H82V124H18Z" fill="#9b1f1f"/></svg>`;
 let run,car=0,boost=false;
-const TANK=`<svg viewBox="0 0 100 100" stroke="#14122b" stroke-width="4" stroke-linejoin="round"><path d="M8 18H30V94H8ZM70 18H92V94H70Z" fill="#6b7280"/><path d="M9 32H29M9 48H29M9 64H29M9 80H29M71 32H91M71 48H91M71 64H91M71 80H91" fill="none"/><path d="M28 30H72V84H28Z" fill="#e8b53a"/><circle cx="50" cy="58" r="16" fill="#f5cf5f"/><path d="M44 4H56V52H44Z" fill="#f5cf5f"/></svg>`;
 function next(){
- clearInterval(run);$("tank").style.display="none";
+ clearInterval(run);$("hero").style.display="none";$("hero").style.transform="";$("hero").style.left="50%";
  const box=$("things"),r=$("ride");box.className="";$("field").className="";
  $("gun").style.display=level>1?"none":"";r.style.display=level===2||level===3?"block":"none";
  r.innerHTML=level===3?CAR:SHIP;r.style.left="50%";
@@ -264,7 +267,7 @@ function next(){
  if(!cur||cur.card||i>=queue.length)return;
  if(level===2&&!cur.fixed){box.className="sway"}
  if(level===3)race([...box.children||[]]);
- if(level===4){const t=$("tank");t.innerHTML=TANK;t.style.display="block";t.style.rotate="0deg"}
+ if(level===4){$("hero").style.display="block";const list=[...box.children||[]];list.forEach((b,k)=>{b.className="t block";b.style.left=(k+.5)/list.length*100+"%";b.style.top="48%"})}
 }
 function race(list){
  $("field").className="road";
@@ -296,15 +299,23 @@ function space(b,it){
   $("field").append(l);setTimeout(()=>{l.remove?.();$("things").style.animationPlayState="";hit(b,it,x,y)},160);
  },170);
 }
+function jump(b,it){
+ lock=true;const h=$("hero"),H=$("field").clientHeight,x=b.offsetLeft,y=b.offsetTop;
+ h.style.left=x+"px";
+ setTimeout(()=>{
+  h.style.transform=`translateY(-${Math.max(0,H*.88-70-y-b.offsetHeight/2)}px)`;tone(250,750,"square",.1,.18);
+  setTimeout(()=>{h.style.transform="";hit(b,it,x,y)},190);
+ },190);
+}
 function shoot(b,it){
  if(lock)return;
+ if(level===4){jump(b,it);return}
  if(level===3){steer(b.lx);return}
  if(level===2){space(b,it);return}
  lock=true;
- const f=$("field"),g=$("gun"),x=b.offsetLeft,y=b.offsetTop,px=f.clientWidth/2,py=f.clientHeight-(level===4?38:45);
+ const f=$("field"),g=$("gun"),x=b.offsetLeft,y=b.offsetTop,px=f.clientWidth/2,py=f.clientHeight-45;
  const a=Math.atan2(x-px,py-y);
  g.style.transform=a<0?`rotate(${a+Math.PI/2}rad) scaleX(-1)`:`rotate(${a-Math.PI/2}rad) scaleX(1)`;
- if(level===4)$("tank").style.rotate=a+"rad";
  setTimeout(()=>{
   bang();
   const mx=px+Math.sin(a)*64,my=py-Math.cos(a)*64;
