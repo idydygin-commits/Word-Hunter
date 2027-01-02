@@ -59,6 +59,9 @@ button:focus-visible{outline:3px solid var(--gold)}
 #levels{margin-top:0}
 #levels .ui{padding:8px 4px}
 #over[hidden]{display:none}
+#field #card{animation:none}
+#card>*{animation:in .2s ease-out}
+@media (prefers-reduced-motion:reduce){#card>*{animation:none}}
 .prize{position:absolute;left:0;top:0;z-index:2;width:124px;padding:10px;border-radius:18px;background:var(--paper);color:var(--ink);border:3px solid var(--gold);box-shadow:0 0 24px #ffd23f;text-align:center;pointer-events:none}
 .prize svg{width:76px;height:76px}
 .prize b{display:block;font-size:20px;line-height:1.2;overflow-wrap:anywhere}
