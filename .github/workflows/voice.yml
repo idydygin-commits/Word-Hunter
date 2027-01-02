@@ -24,7 +24,7 @@ jobs:
           units = json.loads(re.search(r"^const UNITS=(.*);$", html, re.M).group(1))
           texts = []
           for n, (_, words) in enumerate(units, 1):
-              verb = ["Shoot", "Shoot", "Get", "Jump to"][(n - 1) % 4]
+              verb = ["Wanted:", "Shoot", "Get", "Jump to"][(n - 1) % 4]
               art = " " if n in (2, 4) else " the "
               for w in words:
                   texts += [w[0], verb + art + w[0] + "!"]
